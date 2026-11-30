@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Hearthlight — hold the village of Emberwick through one midwinter night."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141a2e'/%3E%3Ccircle cx='16' cy='17' r='7' fill='%23ffd166'/%3E%3Ccircle cx='16' cy='17' r='3' fill='%23f2a33c'/%3E%3C/svg%3E"
+    />
+    <title>Hearthlight — a midwinter tower defense</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --night-indigo: #141a2e;
+        --night-deep: #0d1120;
+        --snow: #e8f0ff;
+        --hearth-amber: #f2a33c;
+        --font-stack: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+          sans-serif;
+      }
+
+      html,
+      body {
+        height: 100%;
+      }
+
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: var(--night-deep);
+        color: var(--snow);
+        font-family: var(--font-stack);
+      }
+
+      #game {
+        position: fixed;
+        inset: 0;
+      }
+
+      #game canvas {
+        display: block;
+      }
+
+      #ui {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      #ui > * {
+        pointer-events: auto;
+      }
+
+      #toast {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        max-width: min(32rem, calc(100vw - 32px));
+        padding: 10px 16px;
+        border: 1px solid var(--hearth-amber);
+        border-radius: 8px;
+        background: rgba(13, 17, 32, 0.94);
+        color: var(--snow);
+        font-size: 16px;
+        line-height: 1.4;
+        transform: translateX(-50%);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 160ms ease-out;
+      }
+
+      #toast[data-visible="true"] {
+        opacity: 1;
+      }
+
+      noscript {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: var(--night-deep);
+        color: var(--snow);
+        font-size: 18px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game"></div>
+    <div id="ui" aria-live="polite"></div>
+    <div id="toast" role="status"></div>
+    <noscript>
+      Hearthlight needs JavaScript. Enable JavaScript in your browser to play.
+    </noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

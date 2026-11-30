@@ -1,0 +1,30 @@
+{
+  "name": "hearthlight",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Hearthlight — a midwinter tower defense.",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc --noEmit",
+    "assets": "node tools/assets/generate.mjs"
+  },
+  "dependencies": {
+    "phaser": "4.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "jsdom": "^31.0.1",
+    "playwright": "^1.65.1",
+    "sharp": "0.35.5",
+    "typescript": "^5.9.3",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}

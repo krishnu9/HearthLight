@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141a2e'/%3E%3Ccircle cx='16' cy='17' r='7' fill='%23ffd166'/%3E%3Ccircle cx='16' cy='17' r='3' fill='%23f2a33c'/%3E%3C/svg%3E"
+    />
+    <meta name="description" content="Development demo for the Hearthlight HTML overlay." />
+    <title>Hearthlight UI demo</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+      }
+
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #0d1120;
+        color: #e8f0ff;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+          sans-serif;
+      }
+
+      /* Mimic Phaser Scale.FIT + CENTER_BOTH so the overlay is measured against a
+         letterboxed 1280x800 box, exactly as it is in the game. */
+      #game {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+      }
+
+      #game canvas {
+        display: block;
+        width: min(100vw, 160vh);
+        height: auto;
+        aspect-ratio: 1280 / 800;
+        background: #141a2e;
+        box-shadow: 0 0 0 1px rgba(138, 147, 166, 0.28);
+      }
+
+      #ui {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      .demo-controls {
+        position: fixed;
+        left: 8px;
+        bottom: 8px;
+        z-index: 90;
+        padding: 6px 8px;
+        font-size: 12px;
+        background: rgba(7, 10, 18, 0.92);
+        border: 1px solid rgba(138, 147, 166, 0.5);
+        border-radius: 8px;
+        color: #c6d6f2;
+      }
+
+      .demo-controls summary {
+        cursor: pointer;
+        min-height: 24px;
+        line-height: 24px;
+      }
+
+      .demo-controls__row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 4px 0;
+        max-width: 320px;
+      }
+
+      .demo-controls button {
+        font: inherit;
+        font-size: 11px;
+        padding: 5px 7px;
+        color: #e8f0ff;
+        background: #263149;
+        border: 1px solid rgba(138, 147, 166, 0.5);
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      .demo-controls button:hover {
+        background: #2f3d5c;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game"><canvas id="board" width="1280" height="800"></canvas></div>
+    <div id="ui"></div>
+    <div id="toast" role="status"></div>
+    <script type="module" src="./demo.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,89 @@
+[
+  {
+    "id": "lantern",
+    "name": "Lantern Post",
+    "keeper": "wren",
+    "keeperLine": "I will set the lantern where the road turns.",
+    "role": "Cheap single-target light bolts. Good against every enemy.",
+    "cost": 60,
+    "range": 112,
+    "damage": 14,
+    "fireRate": 1.6,
+    "projectileSpeed": 520,
+    "targetsAir": true,
+    "armorPierce": false,
+    "projectileKey": "proj.lantern",
+    "tier": ["Lantern Post", "Lantern Post II", "Lantern Post III"],
+    "tiers": [
+      { "upgradeCost": 0, "damage": 14, "range": 112, "fireRate": 1.6, "label": "Lantern Post" },
+      { "upgradeCost": 55, "damage": 22, "range": 128, "fireRate": 1.7, "label": "Lantern Post II" },
+      { "upgradeCost": 100, "damage": 34, "range": 144, "fireRate": 1.8, "label": "Lantern Post III" }
+    ]
+  },
+  {
+    "id": "cider",
+    "name": "Cider Barrel",
+    "keeper": "osric",
+    "keeperLine": "The cider is hot. The barrel is ready.",
+    "role": "Hot splash. Ground only. Good against goblin swarms.",
+    "cost": 75,
+    "range": 120,
+    "damage": 20,
+    "fireRate": 0.9,
+    "projectileSpeed": 300,
+    "targetsAir": false,
+    "armorPierce": false,
+    "splashRadius": 48,
+    "projectileKey": "proj.cider",
+    "tier": ["Cider Barrel", "Cider Barrel II", "Cider Barrel III"],
+    "tiers": [
+      { "upgradeCost": 0, "damage": 20, "range": 120, "fireRate": 0.9, "label": "Cider Barrel" },
+      { "upgradeCost": 65, "damage": 30, "range": 128, "fireRate": 0.95, "label": "Cider Barrel II" },
+      { "upgradeCost": 110, "damage": 44, "range": 136, "fireRate": 1.0, "label": "Cider Barrel III" }
+    ]
+  },
+  {
+    "id": "frost",
+    "name": "Frost Bell",
+    "keeper": "maren",
+    "keeperLine": "One bell for the frost. One bell for the gate.",
+    "role": "A slow ring of frost. Low damage. Good against Night Riders.",
+    "cost": 70,
+    "range": 128,
+    "damage": 9,
+    "fireRate": 1.2,
+    "projectileSpeed": 480,
+    "targetsAir": true,
+    "armorPierce": false,
+    "slow": { "factor": 0.55, "duration": 2.2 },
+    "projectileKey": "proj.bell",
+    "tier": ["Frost Bell", "Frost Bell II", "Frost Bell III"],
+    "tiers": [
+      { "upgradeCost": 0, "damage": 9, "range": 128, "fireRate": 1.2, "label": "Frost Bell" },
+      { "upgradeCost": 60, "damage": 14, "range": 140, "fireRate": 1.3, "label": "Frost Bell II" },
+      { "upgradeCost": 100, "damage": 20, "range": 152, "fireRate": 1.4, "label": "Frost Bell III" }
+    ]
+  },
+  {
+    "id": "spear",
+    "name": "Silver Spear",
+    "keeper": "aldous",
+    "keeperLine": "Sharpen the silver. I will hold the line.",
+    "role": "Chain of silver. Ignores armour. Good against Barrow Knights.",
+    "cost": 100,
+    "range": 136,
+    "damage": 32,
+    "fireRate": 0.8,
+    "projectileSpeed": 640,
+    "targetsAir": true,
+    "armorPierce": true,
+    "chain": { "jumps": 2, "falloff": 0.7 },
+    "projectileKey": "proj.spear",
+    "tier": ["Silver Spear", "Silver Spear II", "Silver Spear III"],
+    "tiers": [
+      { "upgradeCost": 0, "damage": 32, "range": 136, "fireRate": 0.8, "label": "Silver Spear" },
+      { "upgradeCost": 85, "damage": 46, "range": 148, "fireRate": 0.85, "label": "Silver Spear II" },
+      { "upgradeCost": 140, "damage": 64, "range": 160, "fireRate": 0.9, "label": "Silver Spear III" }
+    ]
+  }
+]

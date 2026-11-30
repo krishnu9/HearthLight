@@ -1,0 +1,80 @@
+[
+  {
+    "id": "barghest",
+    "name": "Barghest",
+    "hp": 84,
+    "speed": 55,
+    "armor": 0,
+    "bounty": 7,
+    "flying": false,
+    "windowsCost": 1,
+    "radius": 10,
+    "spriteKey": "enemy.barghest",
+    "cardKey": "card.barghest"
+  },
+  {
+    "id": "night-rider",
+    "name": "Night Rider",
+    "hp": 105,
+    "speed": 110,
+    "armor": 0,
+    "bounty": 3,
+    "flying": false,
+    "windowsCost": 1,
+    "radius": 11,
+    "spriteKey": "enemy.night-rider",
+    "cardKey": "card.night-rider"
+  },
+  {
+    "id": "barrow-knight",
+    "name": "Barrow Knight",
+    "hp": 700,
+    "speed": 40,
+    "armor": 0.45,
+    "bounty": 12,
+    "flying": false,
+    "windowsCost": 1,
+    "radius": 14,
+    "spriteKey": "enemy.barrow-knight",
+    "cardKey": "card.barrow-knight"
+  },
+  {
+    "id": "banshee",
+    "name": "Banshee",
+    "hp": 220,
+    "speed": 70,
+    "armor": 0,
+    "bounty": 5,
+    "flying": true,
+    "windowsCost": 1,
+    "radius": 12,
+    "spriteKey": "enemy.banshee",
+    "cardKey": "card.banshee"
+  },
+  {
+    "id": "goblin",
+    "name": "Goblin",
+    "hp": 55,
+    "speed": 65,
+    "armor": 0,
+    "bounty": 1,
+    "flying": false,
+    "windowsCost": 1,
+    "radius": 9,
+    "spriteKey": "enemy.goblin",
+    "cardKey": "card.goblin"
+  },
+  {
+    "id": "horned-hunter",
+    "name": "The Horned Hunter",
+    "hp": 2200,
+    "speed": 38,
+    "armor": 0.25,
+    "bounty": 100,
+    "flying": false,
+    "windowsCost": 5,
+    "radius": 16,
+    "spriteKey": "enemy.horned-hunter",
+    "cardKey": "card.horned-hunter"
+  }
+]

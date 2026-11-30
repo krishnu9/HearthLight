@@ -1,0 +1,170 @@
+[
+  {
+    "index": 1,
+    "groups": [{ "enemy": "barghest", "count": 5, "spacing": 5.3 }],
+    "clearBonus": 30,
+    "previewTag": "Hounds"
+  },
+  {
+    "index": 2,
+    "groups": [{ "enemy": "barghest", "count": 7, "spacing": 3.35 }],
+    "clearBonus": 33,
+    "previewTag": "Hounds"
+  },
+  {
+    "index": 3,
+    "groups": [{ "enemy": "night-rider", "count": 7, "spacing": 3.35 }],
+    "clearBonus": 36,
+    "previewTag": "Riders"
+  },
+  {
+    "index": 4,
+    "groups": [
+      { "enemy": "barghest", "count": 6, "spacing": 2.3 },
+      { "enemy": "night-rider", "count": 5, "spacing": 2.3 }
+    ],
+    "clearBonus": 39,
+    "previewTag": "Hounds and Riders"
+  },
+  {
+    "index": 5,
+    "groups": [{ "enemy": "goblin", "count": 25, "spacing": 0.9 }],
+    "clearBonus": 42,
+    "previewTag": "Goblins"
+  },
+  {
+    "index": 6,
+    "groups": [
+      { "enemy": "goblin", "count": 18, "spacing": 0.9 },
+      { "enemy": "barghest", "count": 9, "spacing": 0.9 }
+    ],
+    "clearBonus": 46,
+    "previewTag": "Goblin Swarm"
+  },
+  {
+    "index": 7,
+    "groups": [{ "enemy": "banshee", "count": 10, "spacing": 2.4 }],
+    "clearBonus": 50,
+    "previewTag": "Banshees"
+  },
+  {
+    "index": 8,
+    "groups": [
+      { "enemy": "banshee", "count": 7, "spacing": 1.7 },
+      { "enemy": "night-rider", "count": 7, "spacing": 1.7 }
+    ],
+    "clearBonus": 54,
+    "previewTag": "Wailing Air"
+  },
+  {
+    "index": 9,
+    "groups": [{ "enemy": "barrow-knight", "count": 3, "spacing": 11.3 }],
+    "clearBonus": 58,
+    "previewTag": "Iron"
+  },
+  {
+    "index": 10,
+    "groups": [
+      { "enemy": "barghest", "count": 5, "spacing": 2.0 },
+      { "enemy": "night-rider", "count": 5, "spacing": 2.0 },
+      { "enemy": "banshee", "count": 4, "spacing": 2.0 },
+      { "enemy": "barrow-knight", "count": 3, "spacing": 2.0 }
+    ],
+    "clearBonus": 64,
+    "previewTag": "Midnight Hunt"
+  },
+  {
+    "index": 11,
+    "groups": [
+      { "enemy": "barghest", "count": 8, "spacing": 1.5 },
+      { "enemy": "banshee", "count": 8, "spacing": 1.5 }
+    ],
+    "clearBonus": 66,
+    "previewTag": "Snowfall"
+  },
+  {
+    "index": 12,
+    "groups": [
+      { "enemy": "banshee", "count": 4, "spacing": 3.7 },
+      { "enemy": "barrow-knight", "count": 4, "spacing": 3.7 }
+    ],
+    "clearBonus": 70,
+    "previewTag": "Bells and Iron"
+  },
+  {
+    "index": 13,
+    "groups": [
+      { "enemy": "night-rider", "count": 27, "spacing": 0.5 },
+      { "enemy": "barghest", "count": 27, "spacing": 0.5 }
+    ],
+    "clearBonus": 74,
+    "previewTag": "The Rush"
+  },
+  {
+    "index": 14,
+    "groups": [
+      { "enemy": "goblin", "count": 6, "spacing": 2.1 },
+      { "enemy": "barrow-knight", "count": 6, "spacing": 2.1 }
+    ],
+    "clearBonus": 80,
+    "previewTag": "Swarm and Iron"
+  },
+  {
+    "index": 15,
+    "groups": [
+      { "enemy": "banshee", "count": 4, "spacing": 3.7 },
+      { "enemy": "barrow-knight", "count": 4, "spacing": 3.7 }
+    ],
+    "clearBonus": 84,
+    "previewTag": "Cold Air"
+  },
+  {
+    "index": 16,
+    "groups": [
+      { "enemy": "night-rider", "count": 7, "spacing": 1.3 },
+      { "enemy": "banshee", "count": 7, "spacing": 1.3 },
+      { "enemy": "barrow-knight", "count": 6, "spacing": 1.3 }
+    ],
+    "clearBonus": 90,
+    "previewTag": "The Hunt"
+  },
+  {
+    "index": 17,
+    "groups": [
+      { "enemy": "goblin", "count": 7, "spacing": 1.9 },
+      { "enemy": "barrow-knight", "count": 7, "spacing": 1.9 }
+    ],
+    "clearBonus": 96,
+    "previewTag": "Goblin Raiders"
+  },
+  {
+    "index": 18,
+    "groups": [
+      { "enemy": "night-rider", "count": 7, "spacing": 1.12 },
+      { "enemy": "banshee", "count": 7, "spacing": 1.12 },
+      { "enemy": "barrow-knight", "count": 7, "spacing": 1.12 }
+    ],
+    "clearBonus": 104,
+    "previewTag": "The Hunt"
+  },
+  {
+    "index": 19,
+    "groups": [
+      { "enemy": "banshee", "count": 5, "spacing": 2.5 },
+      { "enemy": "barrow-knight", "count": 5, "spacing": 2.5 }
+    ],
+    "clearBonus": 116,
+    "previewTag": "Last Breath"
+  },
+  {
+    "index": 20,
+    "groups": [
+      { "enemy": "barghest", "count": 8, "spacing": 1.0 },
+      { "enemy": "night-rider", "count": 8, "spacing": 1.0 },
+      { "enemy": "barrow-knight", "count": 8, "spacing": 1.0 },
+      { "enemy": "horned-hunter", "count": 1, "spacing": 1.0 }
+    ],
+    "clearBonus": 150,
+    "previewTag": "The Horned Hunter"
+  }
+]
