@@ -1,0 +1,275 @@
+# HearthLight — Technical Requirements Registry
+#
+# Stable TR-IDs for every GDD and UX acceptance criterion. An ID is permanent:
+# renumber only by adding a new ID and marking the old one superseded, so that
+# stories, tests and review receipts can cite it without drift.
+#
+# Status semantics
+#   covered  — implemented, and mapped to an ADR or an explicit architecture rule
+#   partial  — implemented but a documented defect, conflict or open decision remains
+#   gap      — not implemented, or no owning architectural decision exists
+#
+# UX acceptance criteria are unnumbered bullets in each spec's §14; the
+# positional AC-nn below follows that bullet order. Do not reorder those lists
+# without adding a new TR-ID.
+
+schema_version: 1
+generated: "2026-12-03"
+engine: "Godot 4.7.2 (GDScript, 2D)"
+project_stage: "Concept (project.yaml)"
+
+sources:
+  - design/gdd/game-concept.md
+  - design/gdd/systems-index.md
+  - design/gdd/pathing.md
+  - design/gdd/targeting.md
+  - design/gdd/combat.md
+  - design/gdd/waves.md
+  - design/gdd/economy.md
+  - design/gdd/save.md
+  - design/gdd/ui.md
+  - design/ux/build.md
+  - design/ux/hud.md
+  - design/ux/tower-panel.md
+  - design/ux/waves.md
+  - design/ux/settings.md
+  - design/ux/endings.md
+  - design/accessibility-requirements.md
+
+adrs:
+  ADR-0001: {title: "Rules / presentation boundary", status: Proposed, layer: Foundation}
+  ADR-0002: {title: "Data as typed GDScript, not Resources", status: Proposed, layer: Foundation}
+  ADR-0003: {title: "Autoload split — GameState and AudioBus", status: Proposed, layer: Foundation}
+  ADR-0004: {title: "Renderer and macOS export choice", status: Proposed, layer: Foundation}
+  ADR-0005: {title: "Save format and versioning", status: Proposed, layer: Foundation}
+  ADR-0006: {title: "HLRules facade and static dispatch", status: Proposed, layer: Foundation}
+
+requirements:
+  # ---------------------------------------------------------------- game concept
+  TR-GC-01: {source: "design/gdd/game-concept.md#GC-01", summary: "Cold launch reaches the menu and New Run reaches wave-1 preparation.", adr: [ADR-0004, ADR-0003], modules: ["godot/scenes/main.gd", "godot/scenes/menu.gd"], status: covered}
+  TR-GC-02: {source: "design/gdd/game-concept.md#GC-02", summary: "One run goes menu through 20 waves to victory or defeat and back to Restart/Menu.", adr: [ADR-0001], modules: ["godot/scenes/play.gd", "godot/scenes/ending.gd"], status: covered}
+  TR-GC-03: {source: "design/gdd/game-concept.md#GC-03", summary: "Every run starts with 20 lit windows and 220 gold.", adr: [ADR-0003], modules: ["godot/src/autoload/game_state.gd"], status: partial, note: "Start values are duplicated in EconomyRules and HLApp fallbacks."}
+  TR-GC-04: {source: "design/gdd/game-concept.md#GC-04", summary: "A normal leak removes 1 window; a Horned Hunter leak removes 5.", adr: [ADR-0001, ADR-0002], modules: ["godot/scenes/play.gd", "godot/src/data/enemies.gd"], status: covered}
+  TR-GC-05: {source: "design/gdd/game-concept.md#GC-05", summary: "Zero windows ends the run immediately in defeat, even mid-wave.", adr: [ADR-0001], modules: ["godot/scenes/play.gd"], status: covered}
+  TR-GC-06: {source: "design/gdd/game-concept.md#GC-06", summary: "Clearing wave 20 with a lit window shows the exact victory line and Restart/Menu.", adr: [ADR-0001], modules: ["godot/scenes/play.gd", "godot/scenes/ending.gd"], status: covered}
+  TR-GC-07: {source: "design/gdd/game-concept.md#GC-07", summary: "The exact defeat line appears on zero windows and offers Restart/Menu.", adr: [ADR-0001], modules: ["godot/scenes/play.gd", "godot/scenes/ending.gd"], status: covered}
+  TR-GC-08: {source: "design/gdd/game-concept.md#GC-08", summary: "Waves 1, 10 and 20 show their exact banner once and do not block play.", adr: [ADR-0006, ADR-0002], modules: ["godot/src/rules/waves.gd", "godot/scenes/hud.gd"], status: covered}
+  TR-GC-09: {source: "design/gdd/game-concept.md#GC-09", summary: "Preparation lasts 20 game-seconds and auto-starts the wave at zero.", adr: [ADR-0001], modules: ["godot/scenes/play.gd"], status: covered}
+  TR-GC-10: {source: "design/gdd/game-concept.md#GC-10", summary: "2x and 3x shorten wall-clock time without changing game-time values.", adr: [ADR-0001, ADR-0004], modules: ["godot/scenes/play.gd"], status: partial, note: "Frame-delta simulation; no fixed-tick decision (architecture OQ-01)."}
+  TR-GC-11: {source: "design/gdd/game-concept.md#GC-11", summary: "Pause freezes prep, spawning, movement, combat and projectiles; HUD stays responsive.", adr: [ADR-0003], modules: ["godot/src/autoload/game_state.gd", "godot/scenes/play.gd"], status: covered}
+  TR-GC-12: {source: "design/gdd/game-concept.md#GC-12", summary: "Preview shows the next wave in prep and the following wave during a wave; empty after wave 20.", adr: [ADR-0006, ADR-0002], modules: ["godot/scenes/play.gd", "godot/scenes/hud.gd"], status: covered}
+  TR-GC-13: {source: "design/gdd/game-concept.md#GC-13", summary: "No runtime dependency on browser code, JSON, generated assets or any network service.", adr: [ADR-0001, ADR-0002, ADR-0004], modules: ["godot/project.godot", "godot/src/data/", "godot/src/rules/"], status: covered}
+  TR-GC-14: {source: "design/gdd/game-concept.md#GC-14", summary: "All ordinary HUD text meets 4.5:1 contrast and every pointer target is at least 44x44.", adr: [], modules: ["godot/ui/ui_theme.gd", "godot/scenes/hud.gd"], status: partial, note: "Passes at 1280x720; aspect=keep shrinks physical targets below base at smaller windows."}
+
+  # -------------------------------------------------------------------- pathing
+  TR-PA-01: {source: "design/gdd/pathing.md#PA-01", summary: "Board renders 30x20 cells at 32 px from origin (0,80).", adr: [ADR-0002], modules: ["godot/src/data/map_data.gd", "godot/scenes/play.gd"], status: covered}
+  TR-PA-02: {source: "design/gdd/pathing.md#PA-02", summary: "Both lane polylines match the waypoint tables and merge at (24,11).", adr: [ADR-0002], modules: ["godot/src/data/map_data.gd"], status: covered}
+  TR-PA-03: {source: "design/gdd/pathing.md#PA-03", summary: "North lane traverses 47 cells and south lane 45.", adr: [ADR-0002], modules: ["godot/src/data/map_data.gd"], status: covered}
+  TR-PA-04: {source: "design/gdd/pathing.md#PA-04", summary: "Village is columns 26-29 rows 9-14, exit (28,11), and 20 window marks render.", adr: [ADR-0002], modules: ["godot/src/data/map_data.gd", "godot/ui/window_marks.gd"], status: partial, note: "WindowMarks overwrites its min size and can overlap the label."}
+  TR-PA-05: {source: "design/gdd/pathing.md#PA-05", summary: "Exactly the ten listed blocked cells reject placement.", adr: [ADR-0002], modules: ["godot/src/data/map_data.gd", "godot/scenes/play.gd"], status: covered}
+  TR-PA-06: {source: "design/gdd/pathing.md#PA-06", summary: "Lane, village, blocked, occupied and out-of-bounds cells reject placement with a reason and no gold loss.", adr: [ADR-0001], modules: ["godot/scenes/play.gd"], status: covered}
+  TR-PA-07: {source: "design/gdd/pathing.md#PA-07", summary: "A valid open cell accepts a tower and spends its build cost once.", adr: [ADR-0001, ADR-0003], modules: ["godot/scenes/play.gd"], status: covered}
+  TR-PA-08: {source: "design/gdd/pathing.md#PA-08", summary: "Successive spawns alternate north, south, north, beginning with north.", adr: [ADR-0001], modules: ["godot/scenes/play.gd"], status: covered}
+  TR-PA-09: {source: "design/gdd/pathing.md#PA-09", summary: "Flying enemies follow the same lane cells and progress as ground enemies.", adr: [ADR-0001], modules: ["godot/scenes/enemy.gd", "godot/scenes/play.gd"], status: covered}
+  TR-PA-10: {source: "design/gdd/pathing.md#PA-10", summary: "progress_at clamps to 0..lane_length and returns 0 for an unknown lane.", adr: [ADR-0001, ADR-0006], modules: ["godot/src/rules/path.gd", "godot/scenes/rules_bridge.gd"], status: covered}
+  TR-PA-11: {source: "design/gdd/pathing.md#PA-11", summary: "No placement can sever a lane or make the exit unreachable.", adr: [ADR-0002], modules: ["godot/src/data/map_data.gd", "godot/scenes/play.gd"], status: covered}
+  TR-PA-12: {source: "design/gdd/pathing.md#PA-12", summary: "Cell (c,r) centres at ((c+0.5)*32, 80+(r+0.5)*32).", adr: [ADR-0002, ADR-0006], modules: ["godot/src/rules/path.gd", "godot/scenes/rules_bridge.gd"], status: covered}
+
+  # ----------------------------------------------------------------- targeting
+  TR-TG-01: {source: "design/gdd/targeting.md#TG-01", summary: "A newly built tower starts in First mode.", adr: [ADR-0001], modules: ["godot/scenes/tower.gd"], status: covered}
+  TR-TG-02: {source: "design/gdd/targeting.md#TG-02", summary: "First selects the candidate with the greatest lane progress.", adr: [ADR-0006], modules: ["godot/src/rules/targeting.gd"], status: covered}
+  TR-TG-03: {source: "design/gdd/targeting.md#TG-03", summary: "Last selects the candidate with the least lane progress.", adr: [ADR-0006], modules: ["godot/src/rules/targeting.gd"], status: covered}
+  TR-TG-04: {source: "design/gdd/targeting.md#TG-04", summary: "Closest selects the smallest world distance to the tower.", adr: [ADR-0006], modules: ["godot/src/rules/targeting.gd"], status: covered}
+  TR-TG-05: {source: "design/gdd/targeting.md#TG-05", summary: "Strongest selects greatest HP; Weakest selects least HP.", adr: [ADR-0006], modules: ["godot/src/rules/targeting.gd"], status: covered}
+  TR-TG-06: {source: "design/gdd/targeting.md#TG-06", summary: "Equal primary scores break toward greater progress, then smaller entity id.", adr: [ADR-0006], modules: ["godot/src/rules/targeting.gd", "godot/scenes/rules_bridge.gd"], status: covered}
+  TR-TG-07: {source: "design/gdd/targeting.md#TG-07", summary: "A ground-only tower removes flying candidates and returns {} for a flying-only set.", adr: [ADR-0006], modules: ["godot/src/rules/targeting.gd", "godot/src/rules/combat.gd"], status: covered}
+  TR-TG-08: {source: "design/gdd/targeting.md#TG-08", summary: "Cider splash never damages a Banshee inside the radius.", adr: [ADR-0006], modules: ["godot/src/rules/combat.gd"], status: covered}
+  TR-TG-09: {source: "design/gdd/targeting.md#TG-09", summary: "Target choice is re-evaluated on each shot; no permanent lock.", adr: [ADR-0001], modules: ["godot/scenes/tower.gd"], status: covered}
+  TR-TG-10: {source: "design/gdd/targeting.md#TG-10", summary: "The selected mode is displayed by name.", adr: [ADR-0006], modules: ["godot/scenes/hud.gd", "godot/scenes/play.gd"], status: covered}
+  TR-TG-11: {source: "design/gdd/targeting.md#TG-11", summary: "Switching mode mid-wave affects the next shot, not a projectile in flight.", adr: [ADR-0001], modules: ["godot/scenes/projectile.gd", "godot/scenes/play.gd"], status: covered}
+  TR-TG-12: {source: "design/gdd/targeting.md#TG-12", summary: "The target picker does not mutate its candidate array.", adr: [ADR-0001], modules: ["godot/src/rules/targeting.gd"], status: covered}
+
+  # --------------------------------------------------------------------- waves
+  TR-WV-01: {source: "design/gdd/waves.md#WV-01", summary: "All 20 waves match groups, counts, spacings, totals, spans, clear bonuses and preview tags.", adr: [ADR-0002], modules: ["godot/src/data/waves.gd"], status: covered}
+  TR-WV-02: {source: "design/gdd/waves.md#WV-02", summary: "Wave 20 contains 8 Barghests, 8 Night Riders, 8 Barrow Knights and 1 Horned Hunter.", adr: [ADR-0002], modules: ["godot/src/data/waves.gd"], status: covered}
+  TR-WV-03: {source: "design/gdd/waves.md#WV-03", summary: "Preview shows wave n+1 in prep and during wave n; empty after wave 20.", adr: [ADR-0006], modules: ["godot/scenes/play.gd", "godot/scenes/hud.gd"], status: covered}
+  TR-WV-04: {source: "design/gdd/waves.md#WV-04", summary: "A new group starts immediately after the previous group's final spawn.", adr: [ADR-0002], modules: ["godot/src/data/waves.gd", "godot/scenes/play.gd"], status: covered}
+  TR-WV-05: {source: "design/gdd/waves.md#WV-05", summary: "Spawns alternate north and south across group boundaries.", adr: [ADR-0001], modules: ["godot/scenes/play.gd"], status: covered}
+  TR-WV-06: {source: "design/gdd/waves.md#WV-06", summary: "Every wave's spawn span equals the documented sum at one-decimal precision.", adr: [ADR-0002], modules: ["godot/src/data/waves.gd"], status: covered}
+  TR-WV-07: {source: "design/gdd/waves.md#WV-07", summary: "Waves 1, 10 and 20 show their exact banner once and do not block play.", adr: [ADR-0006], modules: ["godot/src/rules/waves.gd", "godot/scenes/hud.gd"], status: covered}
+  TR-WV-08: {source: "design/gdd/waves.md#WV-08", summary: "Wave 13 spawns 54 enemies and remains the designed rush.", adr: [ADR-0002], modules: ["godot/src/data/waves.gd"], status: covered}
+  TR-WV-09: {source: "design/gdd/waves.md#WV-09", summary: "Base HP does not change across waves for the same enemy.", adr: [ADR-0002], modules: ["godot/src/data/enemies.gd"], status: covered}
+  TR-WV-10: {source: "design/gdd/waves.md#WV-10", summary: "The wave ends only when every enemy is killed or leaks.", adr: [ADR-0001], modules: ["godot/scenes/play.gd"], status: covered}
+  TR-WV-11: {source: "design/gdd/waves.md#WV-11", summary: "2x and 3x shorten wall-clock spawn time without changing game-time spacing.", adr: [ADR-0001], modules: ["godot/scenes/play.gd"], status: partial, note: "Delta-scaled schedule; game-time semantics hold, wall-clock reproducibility is frame-dependent."}
+  TR-WV-12: {source: "design/gdd/waves.md#WV-12", summary: "The 20 waves contain 314 enemies in total.", adr: [ADR-0002], modules: ["godot/src/data/waves.gd"], status: covered}
+
+  # -------------------------------------------------------------------- combat
+  TR-CB-01: {source: "design/gdd/combat.md#CB-01", summary: "All twelve tower tiers match the damage, fire rate, DPS, range, air, speed and cost table.", adr: [ADR-0002], modules: ["godot/src/data/towers.gd"], status: covered}
+  TR-CB-02: {source: "design/gdd/combat.md#CB-02", summary: "An upgrade replaces combat values immediately and spends exactly the listed cost.", adr: [ADR-0001], modules: ["godot/scenes/tower.gd", "godot/scenes/play.gd"], status: covered}
+  TR-CB-03: {source: "design/gdd/combat.md#CB-03", summary: "Selling pays floor(totalSpent*0.7) at every tier.", adr: [ADR-0006], modules: ["godot/src/rules/economy.gd"], status: covered}
+  TR-CB-04: {source: "design/gdd/combat.md#CB-04", summary: "All six enemies match HP, speed, armour, bounty, flying, window cost, first wave and radius.", adr: [ADR-0002], modules: ["godot/src/data/enemies.gd"], status: covered}
+  TR-CB-05: {source: "design/gdd/combat.md#CB-05", summary: "Non-piercing damage is reduced by armour; piercing damage is not.", adr: [ADR-0006], modules: ["godot/src/rules/combat.gd"], status: covered}
+  TR-CB-06: {source: "design/gdd/combat.md#CB-06", summary: "Cider Barrel cannot choose or splash a flying enemy and uses a 48 px radius.", adr: [ADR-0006], modules: ["godot/src/rules/combat.gd", "godot/src/rules/targeting.gd"], status: covered}
+  TR-CB-07: {source: "design/gdd/combat.md#CB-07", summary: "Frost Bell applies 0.55 for 2.2 s and a weaker slow does not replace a stronger one.", adr: [ADR-0001, ADR-0006], modules: ["godot/src/rules/combat.gd", "godot/scenes/enemy.gd"], status: covered}
+  TR-CB-08: {source: "design/gdd/combat.md#CB-08", summary: "Silver Spear ignores armour and chains to two extra targets at 70% and 49%.", adr: [ADR-0006], modules: ["godot/src/rules/combat.gd"], status: covered}
+  TR-CB-09: {source: "design/gdd/combat.md#CB-09", summary: "A tower fires only with a valid target in range.", adr: [ADR-0001], modules: ["godot/scenes/tower.gd"], status: covered}
+  TR-CB-10: {source: "design/gdd/combat.md#CB-10", summary: "A normal leak removes 1 window and pays no bounty; a boss leak removes 5.", adr: [ADR-0001], modules: ["godot/scenes/play.gd"], status: covered}
+  TR-CB-11: {source: "design/gdd/combat.md#CB-11", summary: "A kill pays its bounty exactly once.", adr: [ADR-0001], modules: ["godot/scenes/play.gd"], status: covered}
+  TR-CB-12: {source: "design/gdd/combat.md#CB-12", summary: "Zero windows ends the run immediately, even mid-wave.", adr: [ADR-0001], modules: ["godot/scenes/play.gd"], status: covered}
+
+  # ------------------------------------------------------------------- economy
+  TR-EC-01: {source: "design/gdd/economy.md#EC-01", summary: "A run starts with 220 gold.", adr: [ADR-0003], modules: ["godot/src/autoload/game_state.gd"], status: covered}
+  TR-EC-02: {source: "design/gdd/economy.md#EC-02", summary: "A build spends the listed cost once and is refused when unaffordable.", adr: [ADR-0003, ADR-0006], modules: ["godot/scenes/play.gd"], status: covered}
+  TR-EC-03: {source: "design/gdd/economy.md#EC-03", summary: "An upgrade spends the listed tier cost and is refused when unaffordable.", adr: [ADR-0006], modules: ["godot/src/rules/economy.gd", "godot/scenes/play.gd"], status: covered}
+  TR-EC-04: {source: "design/gdd/economy.md#EC-04", summary: "A kill pays the enemy bounty once; a leak pays zero.", adr: [ADR-0001], modules: ["godot/scenes/play.gd"], status: covered}
+  TR-EC-05: {source: "design/gdd/economy.md#EC-05", summary: "Clear bonuses match the table and are paid only while the run is active.", adr: [ADR-0006], modules: ["godot/src/rules/economy.gd", "godot/scenes/play.gd"], status: covered}
+  TR-EC-06: {source: "design/gdd/economy.md#EC-06", summary: "Sell refunds are floor(totalSpent*0.7) at every tier.", adr: [ADR-0006], modules: ["godot/src/rules/economy.gd"], status: covered}
+  TR-EC-07: {source: "design/gdd/economy.md#EC-07", summary: "Early call pays min(floor(game_seconds*2),60) at whole and sub-second values.", adr: [ADR-0006], modules: ["godot/src/rules/economy.gd", "godot/scenes/rules_bridge.gd"], status: covered}
+  TR-EC-08: {source: "design/gdd/economy.md#EC-08", summary: "Starting a wave normally at zero skipped time pays no bonus.", adr: [ADR-0001], modules: ["godot/scenes/play.gd"], status: covered}
+  TR-EC-09: {source: "design/gdd/economy.md#EC-09", summary: "Gold never goes negative.", adr: [ADR-0003], modules: ["godot/src/autoload/game_state.gd"], status: covered}
+  TR-EC-10: {source: "design/gdd/economy.md#EC-10", summary: "Selling during a wave frees the cell and does not retarget an in-flight projectile.", adr: [ADR-0001], modules: ["godot/scenes/play.gd", "godot/scenes/projectile.gd"], status: covered}
+  TR-EC-11: {source: "design/gdd/economy.md#EC-11", summary: "A new run resets gold to 220 without clearing the best-run record.", adr: [ADR-0003, ADR-0005], modules: ["godot/src/autoload/game_state.gd", "godot/scenes/save_service.gd"], status: covered}
+  TR-EC-12: {source: "design/gdd/economy.md#EC-12", summary: "The balance model reproduces 0 errors, 0 warnings, mean 0.71/0.73, max 0.91.", adr: [], modules: [], status: gap, note: "Design-only evidence from the browser checker; no Godot checker exists and none is required for v0.1.0."}
+
+  # ---------------------------------------------------------------------- save
+  TR-SV-01: {source: "design/gdd/save.md#SV-01", summary: "Fresh install has version 1, volume 1.0, three false toggles, best 0/0.", adr: [ADR-0005], modules: ["godot/src/rules/save.gd"], status: covered}
+  TR-SV-02: {source: "design/gdd/save.md#SV-02", summary: "Changing a setting persists across relaunch.", adr: [ADR-0005, ADR-0003], modules: ["godot/scenes/save_service.gd"], status: covered}
+  TR-SV-03: {source: "design/gdd/save.md#SV-03", summary: "Finishing a run with a higher wave replaces the best record.", adr: [ADR-0005], modules: ["godot/scenes/save_service.gd"], status: covered}
+  TR-SV-04: {source: "design/gdd/save.md#SV-04", summary: "Equal wave with more windows replaces; fewer or equal does not.", adr: [ADR-0005], modules: ["godot/scenes/save_service.gd"], status: covered}
+  TR-SV-05: {source: "design/gdd/save.md#SV-05", summary: "A higher wave with fewer windows replaces the record.", adr: [ADR-0005], modules: ["godot/scenes/save_service.gd"], status: covered}
+  TR-SV-06: {source: "design/gdd/save.md#SV-06", summary: "Malformed JSON, empty file and non-dictionary root load the full default record.", adr: [ADR-0005], modules: ["godot/src/rules/save.gd", "godot/scenes/rules_bridge.gd"], status: covered}
+  TR-SV-07: {source: "design/gdd/save.md#SV-07", summary: "Missing or wrong-typed fields default; volume clamps; toggles coerce; best is non-negative.", adr: [ADR-0005], modules: ["godot/src/rules/save.gd"], status: covered}
+  TR-SV-08: {source: "design/gdd/save.md#SV-08", summary: "An unsupported version loads safe defaults.", adr: [ADR-0005], modules: ["godot/scenes/rules_bridge.gd", "godot/src/rules/save.gd"], status: partial, note: "Enforced by HLRules.save_deserialize only; SaveRules.deserialize accepts and rewrites any version."}
+  TR-SV-09: {source: "design/gdd/save.md#SV-09", summary: "No run state is saved or restored; relaunch returns to the menu.", adr: [ADR-0005], modules: ["godot/src/rules/save.gd"], status: covered}
+  TR-SV-10: {source: "design/gdd/save.md#SV-10", summary: "Serialization is compact JSON and round-trips without value loss.", adr: [ADR-0005], modules: ["godot/src/rules/save.gd"], status: covered}
+  TR-SV-11: {source: "design/gdd/save.md#SV-11", summary: "The save requires no network and contains no account or personal field.", adr: [ADR-0005], modules: ["godot/scenes/save_service.gd"], status: covered}
+  TR-SV-12: {source: "design/gdd/save.md#SV-12", summary: "Settings writes do not occur per frame.", adr: [ADR-0005], modules: ["godot/ui/settings_panel.gd", "godot/scenes/save_service.gd"], status: partial, note: "The volume slider writes on every value tick, not on drag end."}
+
+  # ------------------------------------------------------------------ ui (GDD)
+  TR-UI-01: {source: "design/gdd/ui.md#UI-01", summary: "Top bar shows gold, Windows lit n/20 with 20 marks, Wave n/20, clock, speed and pause.", adr: [ADR-0002, ADR-0003], modules: ["godot/scenes/hud.gd", "godot/ui/window_marks.gd"], status: partial, note: "WindowMarks min size is overwritten and can overlap the label."}
+  TR-UI-02: {source: "design/gdd/ui.md#UI-02", summary: "Build area shows four keeper cards with name, role, cost and hotkeys 1-4.", adr: [ADR-0002], modules: ["godot/ui/build_card.gd", "godot/scenes/hud.gd"], status: covered}
+  TR-UI-03: {source: "design/gdd/ui.md#UI-03", summary: "Unaffordable cards show Need {shortfall}g, look disabled and do not arm.", adr: [ADR-0003], modules: ["godot/ui/build_card.gd", "godot/scenes/play.gd"], status: covered}
+  TR-UI-04: {source: "design/gdd/ui.md#UI-04", summary: "Selected-tower panel shows tier, keeper, stats, kills, mode, upgrade, sell and quote.", adr: [ADR-0002, ADR-0006], modules: ["godot/scenes/hud.gd", "godot/scenes/play.gd"], status: covered}
+  TR-UI-05: {source: "design/gdd/ui.md#UI-05", summary: "Tier III shows Fully upgraded and no upgrade action.", adr: [ADR-0006], modules: ["godot/scenes/play.gd", "godot/scenes/hud.gd"], status: covered}
+  TR-UI-06: {source: "design/gdd/ui.md#UI-06", summary: "Preview follows UI-06 at waves 1, 10, 19 and 20.", adr: [ADR-0006], modules: ["godot/scenes/play.gd", "godot/scenes/hud.gd"], status: covered}
+  TR-UI-07: {source: "design/gdd/ui.md#UI-07", summary: "Story banners at 1, 10 and 20 use exact copy and do not block play.", adr: [ADR-0006], modules: ["godot/scenes/hud.gd", "godot/src/rules/waves.gd"], status: covered}
+  TR-UI-08: {source: "design/gdd/ui.md#UI-08", summary: "Pause shows Paused, Resume, Settings, Menu and freezes the game clock.", adr: [ADR-0003], modules: ["godot/scenes/hud.gd"], status: covered}
+  TR-UI-09: {source: "design/gdd/ui.md#UI-09", summary: "Settings shows Master, SFX and Music volume, Mute, Reduced motion, Colourblind and Back.", adr: [ADR-0003, ADR-0005], modules: ["godot/ui/settings_panel.gd", "godot/src/autoload/audio_bus.gd"], status: gap, note: "Only Master volume exists; the save schema has one volume field and no ADR resolves the conflict."}
+  TR-UI-10: {source: "design/gdd/ui.md#UI-10", summary: "Victory and defeat show exact copy and only Restart/Menu; Escape does not dismiss.", adr: [ADR-0001], modules: ["godot/scenes/ending.gd"], status: covered}
+  TR-UI-11: {source: "design/gdd/ui.md#UI-11", summary: "A keyboard-only player can complete every action and the ending flow.", adr: [ADR-0001, ADR-0003], modules: ["godot/scenes/play.gd", "godot/scenes/hud.gd"], status: covered}
+  TR-UI-12: {source: "design/gdd/ui.md#UI-12", summary: "Every dialog focuses a control, traps Tab and restores focus to the opener.", adr: [], modules: ["godot/ui/settings_panel.gd", "godot/scenes/hud.gd"], status: partial, note: "Focus return works; Tab trapping relies on hiding background controls, not an explicit trap."}
+  TR-UI-13: {source: "design/gdd/ui.md#UI-13", summary: "All ordinary HUD text meets 4.5:1 contrast.", adr: [], modules: ["godot/ui/ui_theme.gd"], status: covered}
+  TR-UI-14: {source: "design/gdd/ui.md#UI-14", summary: "Every pointer target is at least 44x44 at desktop and compact sizes.", adr: [], modules: ["godot/ui/ui_theme.gd", "godot/scenes/hud.gd"], status: partial, note: "Passes at 1280x720; fails at smaller windows and compact is absent."}
+  TR-UI-15: {source: "design/gdd/ui.md#UI-15", summary: "Reduced motion removes non-essential slides, shake and trails without losing information.", adr: [], modules: ["godot/scenes/impact_effect.gd", "godot/scenes/projectile.gd"], status: covered}
+  TR-UI-16: {source: "design/gdd/ui.md#UI-16", summary: "Colourblind mode adds window dots/crosses, wing and boss glyphs, tower patterns and written modes.", adr: [], modules: ["godot/ui/build_card.gd", "godot/scenes/play.gd"], status: partial, note: "The setting only adds family letters/hatch; the other cues are always on."}
+  TR-UI-17: {source: "design/gdd/ui.md#UI-17", summary: "The UI dispatches actions and does not mutate authoritative run state.", adr: [ADR-0001, ADR-0003], modules: ["godot/scenes/play.gd"], status: covered}
+  TR-UI-18: {source: "design/gdd/ui.md#UI-18", summary: "Story and toast text are announced as status; gold is not announced every frame.", adr: [], modules: [], status: gap, note: "No AccessKit/accessibility tree exists in the build."}
+
+  # -------------------------------------------------------------- systems index
+  TR-SI-01: {source: "design/gdd/systems-index.md#SI-01", summary: "The enumeration names every authored system and uses only allowed statuses.", adr: [], modules: ["design/gdd/systems-index.md"], status: covered}
+  TR-SI-02: {source: "design/gdd/systems-index.md#SI-02", summary: "Every Designed row links to an existing design/gdd file.", adr: [], modules: ["design/gdd/systems-index.md"], status: covered}
+  TR-SI-03: {source: "design/gdd/systems-index.md#SI-03", summary: "The dependency graph contains no cycle.", adr: [ADR-0001], modules: ["design/gdd/systems-index.md"], status: covered}
+  TR-SI-04: {source: "design/gdd/systems-index.md#SI-04", summary: "Every MVP system appears in the v0.1.0 definition of done.", adr: [], modules: ["design/gdd/systems-index.md", "production/godot-v0.1.0-scope.md"], status: covered}
+  TR-SI-05: {source: "design/gdd/systems-index.md#SI-05", summary: "Audio is indexed as Not Started and is not required for v0.1.0.", adr: [], modules: ["design/gdd/systems-index.md"], status: covered}
+  TR-SI-06: {source: "design/gdd/systems-index.md#SI-06", summary: "The recommended design order starts at the Foundation bottleneck and ends with audio.", adr: [], modules: ["design/gdd/systems-index.md"], status: covered}
+
+  # ---------------------------------------------------------------- ux: build
+  TR-UXB-01: {source: "design/ux/build.md#AC-01", summary: "Four 270x54 cards show the exact name/cost/keeper copy at 1280x720.", adr: [ADR-0002], modules: ["godot/ui/build_card.gd", "godot/scenes/hud.gd"], status: partial, note: "BuildCard sets 280x62; hud overrides to 270x54."}
+  TR-UXB-02: {source: "design/ux/build.md#AC-02", summary: "Keys 1-4 arm the matching card; the same key disarms.", adr: [ADR-0001], modules: ["godot/scenes/play.gd"], status: covered}
+  TR-UXB-03: {source: "design/ux/build.md#AC-03", summary: "An armed card shows a gold outline and the word ARMED.", adr: [], modules: ["godot/ui/build_card.gd"], status: covered}
+  TR-UXB-04: {source: "design/ux/build.md#AC-04", summary: "Insufficient gold shows Need {shortfall}g, refuses to arm and toasts the shortfall.", adr: [ADR-0003], modules: ["godot/ui/build_card.gd", "godot/scenes/play.gd"], status: covered}
+  TR-UXB-05: {source: "design/ux/build.md#AC-05", summary: "Arming by keyboard releases focus to the board cursor for arrows and Enter.", adr: [ADR-0001], modules: ["godot/scenes/play.gd"], status: covered}
+  TR-UXB-06: {source: "design/ux/build.md#AC-06", summary: "Invalid placement shows the exact refusal copy and spends no gold.", adr: [ADR-0001], modules: ["godot/scenes/play.gd"], status: covered}
+  TR-UXB-07: {source: "design/ux/build.md#AC-07", summary: "Tab reaches every card in the documented order with visible focus.", adr: [], modules: ["godot/scenes/hud.gd"], status: covered}
+  TR-UXB-08: {source: "design/ux/build.md#AC-08", summary: "Card text meets 4.5:1 and cards are at least 44 px tall.", adr: [], modules: ["godot/ui/ui_theme.gd"], status: covered}
+  TR-UXB-09: {source: "design/ux/build.md#AC-09", summary: "Gold changes update affordability without losing the armed state.", adr: [ADR-0003], modules: ["godot/scenes/hud.gd"], status: covered}
+  TR-UXB-10: {source: "design/ux/build.md#AC-10", summary: "Compact 375x667 shows a 2x2 card grid with no vertical scroll.", adr: [], modules: [], status: gap, note: "No compact branch exists."}
+
+  # ------------------------------------------------------------------ ux: hud
+  TR-UXH-01: {source: "design/ux/hud.md#AC-01", summary: "Top bar and rail occupy the documented zones without overlapping the board.", adr: [], modules: ["godot/scenes/hud.gd"], status: covered}
+  TR-UXH-02: {source: "design/ux/hud.md#AC-02", summary: "Gold, windows, wave and clock copy match the spec exactly.", adr: [ADR-0002], modules: ["godot/scenes/hud.gd"], status: covered}
+  TR-UXH-03: {source: "design/ux/hud.md#AC-03", summary: "20 window marks render with dot/cross cues and do not overlap the label.", adr: [], modules: ["godot/ui/window_marks.gd"], status: partial, note: "Marks draw ~162 px wide but the control resets to a 112 px min size."}
+  TR-UXH-04: {source: "design/ux/hud.md#AC-04", summary: "Start/Call are enabled only in prep and the bonus label follows the clock, clamped to 60.", adr: [ADR-0006], modules: ["godot/scenes/hud.gd", "godot/scenes/play.gd"], status: covered}
+  TR-UXH-05: {source: "design/ux/hud.md#AC-05", summary: "The story banner appears only at waves 1, 10, 20, lasts 5 s and never takes focus.", adr: [ADR-0006], modules: ["godot/scenes/hud.gd"], status: covered}
+  TR-UXH-06: {source: "design/ux/hud.md#AC-06", summary: "A toast appears bottom-left for 2.8 s and does not move focus or clip.", adr: [], modules: ["godot/scenes/hud.gd"], status: covered}
+  TR-UXH-07: {source: "design/ux/hud.md#AC-07", summary: "Pause hides the HUD, focuses Resume and restores focus to Pause.", adr: [], modules: ["godot/scenes/hud.gd"], status: covered}
+  TR-UXH-08: {source: "design/ux/hud.md#AC-08", summary: "Settings from pause hides pause content and Back returns focus to Settings.", adr: [ADR-0005], modules: ["godot/scenes/hud.gd", "godot/ui/settings_panel.gd"], status: covered}
+  TR-UXH-09: {source: "design/ux/hud.md#AC-09", summary: "A keyboard-only player can complete every HUD action and the ending flow.", adr: [ADR-0001], modules: ["godot/scenes/play.gd"], status: covered}
+  TR-UXH-10: {source: "design/ux/hud.md#AC-10", summary: "All HUD text pairs meet 4.5:1 and every target is 44x44 at 1280x720.", adr: [], modules: ["godot/ui/ui_theme.gd"], status: covered}
+  TR-UXH-11: {source: "design/ux/hud.md#AC-11", summary: "1920x1080 and 2560x1440 render without letterbox; 4:3 letterboxes without clipping.", adr: [], modules: ["godot/project.godot"], status: partial, note: "aspect=keep letterboxes any non-16:9 window, including 4:3; no responsive branch."}
+  TR-UXH-12: {source: "design/ux/hud.md#AC-12", summary: "Compact <=700 px uses a two-row top bar and a 40 vh bottom sheet with tabs.", adr: [], modules: [], status: gap, note: "Not implemented."}
+
+  # --------------------------------------------------------- ux: tower panel
+  TR-UXT-01: {source: "design/ux/tower-panel.md#AC-01", summary: "With no selection the panel reads the exact empty string and hides three buttons.", adr: [], modules: ["godot/scenes/hud.gd"], status: covered}
+  TR-UXT-02: {source: "design/ux/tower-panel.md#AC-02", summary: "A tier I Lantern Post shows the exact stats, keeper line and quote.", adr: [ADR-0002], modules: ["godot/scenes/hud.gd", "godot/scenes/play.gd"], status: covered}
+  TR-UXT-03: {source: "design/ux/tower-panel.md#AC-03", summary: "T cycles all five modes in order and the button shows the mode name.", adr: [ADR-0006], modules: ["godot/scenes/play.gd", "godot/scenes/hud.gd"], status: covered}
+  TR-UXT-04: {source: "design/ux/tower-panel.md#AC-04", summary: "Tier II shows the upgrade cost; tier III shows Fully upgraded and refuses U.", adr: [ADR-0006], modules: ["godot/scenes/play.gd", "godot/scenes/hud.gd"], status: covered}
+  TR-UXT-05: {source: "design/ux/tower-panel.md#AC-05", summary: "Sell shows Sell - +refund, removes the tower, adds the floored refund and toasts.", adr: [ADR-0006], modules: ["godot/scenes/play.gd"], status: covered}
+  TR-UXT-06: {source: "design/ux/tower-panel.md#AC-06", summary: "U, S and T with no selection show the three exact prompts; brackets report no towers.", adr: [], modules: ["godot/scenes/play.gd"], status: covered}
+  TR-UXT-07: {source: "design/ux/tower-panel.md#AC-07", summary: "Tab reaches Target, Upgrade and Sell in order with a visible focus ring.", adr: [], modules: ["godot/scenes/hud.gd"], status: covered}
+  TR-UXT-08: {source: "design/ux/tower-panel.md#AC-08", summary: "Panel text meets 4.5:1 at 1280x720, with the 12 px stat caveat recorded.", adr: [], modules: ["godot/scenes/hud.gd"], status: partial, note: "12 px stats remain below the PC baseline."}
+  TR-UXT-09: {source: "design/ux/tower-panel.md#AC-09", summary: "The panel fits below the preview without clipping and the rail scrolls instead.", adr: [], modules: ["godot/scenes/hud.gd"], status: covered}
+  TR-UXT-10: {source: "design/ux/tower-panel.md#AC-10", summary: "Compact places the panel in a Tower tab with full-width controls.", adr: [], modules: [], status: gap, note: "Not implemented."}
+
+  # -------------------------------------------------------- ux: wave controls
+  TR-UXW-01: {source: "design/ux/waves.md#AC-01", summary: "Prep shows Next wave in 20s and Call early +40g with both buttons enabled.", adr: [ADR-0006], modules: ["godot/scenes/hud.gd", "godot/scenes/play.gd"], status: covered}
+  TR-UXW-02: {source: "design/ux/waves.md#AC-02", summary: "Start wave begins immediately with no gold bonus.", adr: [ADR-0001], modules: ["godot/scenes/play.gd"], status: covered}
+  TR-UXW-03: {source: "design/ux/waves.md#AC-03", summary: "Call early grants 2 gold per whole skipped second, capped at 60, and toasts it.", adr: [ADR-0006], modules: ["godot/scenes/play.gd", "godot/src/rules/economy.gd"], status: covered}
+  TR-UXW-04: {source: "design/ux/waves.md#AC-04", summary: "The clock reaching zero auto-starts with no bonus.", adr: [ADR-0001], modules: ["godot/scenes/play.gd"], status: covered}
+  TR-UXW-05: {source: "design/ux/waves.md#AC-05", summary: "During a wave the clock reads in progress and Start/Call are disabled.", adr: [ADR-0001], modules: ["godot/scenes/hud.gd"], status: covered}
+  TR-UXW-06: {source: "design/ux/waves.md#AC-06", summary: "The preview follows prep/wave state and reads Next: - after wave 20.", adr: [ADR-0006], modules: ["godot/scenes/play.gd"], status: covered}
+  TR-UXW-07: {source: "design/ux/waves.md#AC-07", summary: "Wave 7 preview has the flying glyph; wave 20 has the boss glyph and new-enemy callout.", adr: [ADR-0002], modules: ["godot/scenes/play.gd"], status: covered}
+  TR-UXW-08: {source: "design/ux/waves.md#AC-08", summary: "Story banners appear only at 1, 10 and 20, last 5 s and never take focus.", adr: [ADR-0006], modules: ["godot/scenes/hud.gd"], status: covered}
+  TR-UXW-09: {source: "design/ux/waves.md#AC-09", summary: "Space calls early in prep; F cycles speed; Tab reaches Start then Call.", adr: [ADR-0001], modules: ["godot/scenes/play.gd"], status: partial, note: "Space toggles pause during a wave; UX open question 1 records the ambiguity."}
+  TR-UXW-10: {source: "design/ux/waves.md#AC-10", summary: "Start/Call are at least 44 px tall and their text meets 4.5:1.", adr: [], modules: ["godot/ui/ui_theme.gd", "godot/scenes/hud.gd"], status: covered}
+  TR-UXW-11: {source: "design/ux/waves.md#AC-11", summary: "Compact shows the Wave tab with clock, Start/Call and preview without clipping.", adr: [], modules: [], status: gap, note: "Not implemented."}
+
+  # ------------------------------------------------------------- ux: settings
+  TR-UXS-01: {source: "design/ux/settings.md#AC-01", summary: "Settings from the menu shows a 480x430 panel, focuses the slider and Back returns focus.", adr: [ADR-0005], modules: ["godot/scenes/menu.gd", "godot/ui/settings_panel.gd"], status: covered}
+  TR-UXS-02: {source: "design/ux/settings.md#AC-02", summary: "Settings from pause keeps the run paused and Back returns to the pause dialog.", adr: [ADR-0005], modules: ["godot/scenes/hud.gd", "godot/ui/settings_panel.gd"], status: covered}
+  TR-UXS-03: {source: "design/ux/settings.md#AC-03", summary: "The volume slider ranges 0.0-1.0 in 0.01 steps and changes master output immediately.", adr: [ADR-0003], modules: ["godot/ui/settings_panel.gd", "godot/src/autoload/audio_bus.gd"], status: covered}
+  TR-UXS-04: {source: "design/ux/settings.md#AC-04", summary: "Mute toggles Off/On, preserves volume and silences the master bus.", adr: [ADR-0003], modules: ["godot/ui/settings_panel.gd", "godot/src/autoload/audio_bus.gd"], status: covered}
+  TR-UXS-05: {source: "design/ux/settings.md#AC-05", summary: "Reduced motion toggles Off/On and removes trails, impact sparks and flying bob.", adr: [], modules: ["godot/ui/settings_panel.gd", "godot/scenes/play.gd"], status: covered}
+  TR-UXS-06: {source: "design/ux/settings.md#AC-06", summary: "Colourblind patterns toggles Off/On and adds the family letter and hatch to cards.", adr: [], modules: ["godot/ui/settings_panel.gd", "godot/ui/build_card.gd"], status: covered}
+  TR-UXS-07: {source: "design/ux/settings.md#AC-07", summary: "Tab moves volume, Mute, Reduced motion, Colourblind, Back with visible focus and 44 px controls.", adr: [], modules: ["godot/ui/settings_panel.gd"], status: covered}
+  TR-UXS-08: {source: "design/ux/settings.md#AC-08", summary: "All settings persist across relaunch under save version 1.", adr: [ADR-0005], modules: ["godot/scenes/save_service.gd"], status: covered}
+  TR-UXS-09: {source: "design/ux/settings.md#AC-09", summary: "All settings text pairs meet 4.5:1 at 1280x720.", adr: [], modules: ["godot/ui/ui_theme.gd"], status: covered}
+  TR-UXS-10: {source: "design/ux/settings.md#AC-10", summary: "Compact fits the viewport, stacks full-width and keeps 44 px targets.", adr: [], modules: [], status: gap, note: "Not implemented."}
+
+  # -------------------------------------------------------------- ux: endings
+  TR-UXE-01: {source: "design/ux/endings.md#AC-01", summary: "Victory shows the exact title, body and result line.", adr: [ADR-0001], modules: ["godot/scenes/ending.gd"], status: covered}
+  TR-UXE-02: {source: "design/ux/endings.md#AC-02", summary: "Defeat shows the exact title, body and result line.", adr: [ADR-0001], modules: ["godot/scenes/ending.gd"], status: covered}
+  TR-UXE-03: {source: "design/ux/endings.md#AC-03", summary: "Both endings show exactly two buttons and nothing else is focusable.", adr: [ADR-0001], modules: ["godot/scenes/ending.gd"], status: covered}
+  TR-UXE-04: {source: "design/ux/endings.md#AC-04", summary: "Restart is focused on open; Tab moves to Menu and back; Enter/Space activate.", adr: [], modules: ["godot/scenes/ending.gd"], status: covered}
+  TR-UXE-05: {source: "design/ux/endings.md#AC-05", summary: "Escape and clicking the dim area do nothing.", adr: [ADR-0001], modules: ["godot/scenes/ending.gd", "godot/scenes/play.gd"], status: covered}
+  TR-UXE-06: {source: "design/ux/endings.md#AC-06", summary: "Restart starts a fresh run at wave 1 prep with 220 gold and 20 windows.", adr: [ADR-0003], modules: ["godot/scenes/ending.gd", "godot/src/autoload/game_state.gd"], status: covered}
+  TR-UXE-07: {source: "design/ux/endings.md#AC-07", summary: "Menu returns to the menu and clears run state.", adr: [ADR-0003], modules: ["godot/scenes/ending.gd"], status: covered}
+  TR-UXE-08: {source: "design/ux/endings.md#AC-08", summary: "The best record updates on a higher wave or an equal wave with more windows.", adr: [ADR-0005], modules: ["godot/scenes/play.gd", "godot/scenes/save_service.gd"], status: covered}
+  TR-UXE-09: {source: "design/ux/endings.md#AC-09", summary: "The 660x410 panel is centred, readable and unclipped at 1280x720.", adr: [], modules: ["godot/scenes/ending.gd"], status: covered}
+  TR-UXE-10: {source: "design/ux/endings.md#AC-10", summary: "All ending text pairs meet 4.5:1 and both buttons are at least 44 px tall.", adr: [], modules: ["godot/ui/ui_theme.gd"], status: covered}
+  TR-UXE-11: {source: "design/ux/endings.md#AC-11", summary: "Compact reflows the panel to 375x667 with body text >=18 px and 44 px buttons.", adr: [], modules: [], status: gap, note: "Not implemented."}
+
+  # ---------------------------------------------------------- accessibility
+  TR-ACC-01: {source: "design/accessibility-requirements.md#checklist-01", summary: "All ordinary text pairs are at least 4.5:1 (15 measured pairs).", adr: [], modules: ["godot/ui/ui_theme.gd"], status: covered}
+  TR-ACC-02: {source: "design/accessibility-requirements.md#checklist-02", summary: "Every pointer target is at least 44x44 logical px at 1280x720.", adr: [], modules: ["godot/ui/ui_theme.gd"], status: covered}
+  TR-ACC-03: {source: "design/accessibility-requirements.md#checklist-03", summary: "Every control has visible focus and modal close restores focus to the opener.", adr: [], modules: ["godot/scenes/hud.gd", "godot/ui/settings_panel.gd"], status: covered}
+  TR-ACC-04: {source: "design/accessibility-requirements.md#checklist-04", summary: "Reduced motion persists and removes trails, impact sparks and flying bob.", adr: [ADR-0005], modules: ["godot/scenes/save_service.gd", "godot/scenes/play.gd"], status: covered}
+  TR-ACC-05: {source: "design/accessibility-requirements.md#checklist-05", summary: "Colourblind cues use shape/pattern: window dot/cross, wing, boss, family letter and written modes.", adr: [], modules: ["godot/ui/build_card.gd", "godot/ui/window_marks.gd"], status: partial, note: "Dots/crosses/glyphs are always on; the setting only adds card letters/hatch."}
+  TR-ACC-06: {source: "design/accessibility-requirements.md#checklist-06", summary: "A keyboard-only player can complete Menu through 20 waves to the ending and back.", adr: [ADR-0001], modules: ["godot/scenes/play.gd"], status: covered}
+  TR-ACC-07: {source: "design/accessibility-requirements.md#checklist-07", summary: "No gameplay state is conveyed by hue alone.", adr: [], modules: ["godot/ui/build_card.gd", "godot/ui/window_marks.gd"], status: covered}
+  TR-ACC-08: {source: "design/accessibility-requirements.md#checklist-08", summary: "Compact reflow and screen-reader output stay blocked until implemented and are not claimed as passing.", adr: [], modules: [], status: gap, note: "Correctly recorded as blocked; no implementation or ADR exists."}
+
+coverage_summary:
+  total: 182
+  covered: 155
+  partial: 17
+  gap: 10
+  gameplay_core: {count: 86, covered: 78, partial: 7, gap: 1}
+  ui_and_ux: {count: 82, covered: 65, partial: 9, gap: 8}
+  accessibility: {count: 8, covered: 6, partial: 1, gap: 1}
+  systems_index_and_meta: {count: 6, covered: 6, partial: 0, gap: 0}
+  adr_coverage_gaps:
+    - "47 of 182 requirements have no ADR. Most are presentation (HUD, settings, endings, accessibility); there is no accepted presentation-layer decision record."
+    - "TR-GC-14, TR-UI-13/14/15/16/18, TR-UXH-03/06/07/10/11/12 and TR-ACC-02/03/05/07 have no ADR; presentation has no accepted decision record."
+    - "TR-UI-09 has conflicting normative sources (UI GDD vs save schema) and no resolving ADR."
+    - "TR-EC-12 is a design-evidence criterion with no engine counterpart."
