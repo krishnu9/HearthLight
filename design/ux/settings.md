@@ -1,6 +1,6 @@
 # UX Spec: Settings
 
-> **Status**: In Design
+> **Status**: APPROVED (2026-12-05; see `ux-review-2026-12-05.md`)
 > **Author**: user + designer
 > **Last Updated**: 2026-12-03
 > **Journey Phase(s)**: Menu and pause (any time the player needs to adjust the experience)
@@ -77,8 +77,9 @@ to its origin on `Back` or `Esc`. It cannot be opened while an ending is showing
 | Escape | `Esc` | Same as Back |
 | Ending | Not reachable | Settings is inaccessible once the run ends |
 
-There is no "Apply" or "Cancel": every change is saved immediately. Closing never reverts
-a change.
+There is no "Apply" or "Cancel": every change is applied immediately and saved
+automatically; volume writes after a 0.25 s debounce (`settings_panel.gd:79-83`). Closing
+never reverts a change.
 
 ---
 
@@ -161,10 +162,13 @@ Back button below 430 px, so the panel must grow or scroll rather than clip.
 | Reduced motion on | Toggle | Label `Reduced motion: On`; projectile trails, impact sparks and flying bob removed |
 | Colourblind on | Toggle | Label `Colourblind patterns: On`; build cards gain family letter + hatch |
 | Volume 0 | Slider at minimum | Silent master output; label still `Master volume`; no numeric readout |
+| Save failure | Volume or toggle save returns non-OK | Danger label `Save failed (error N).`; hidden again on the next successful save |
 | Compact | ≤700 px | Reflow required; **not implemented** |
 
-There is no loading or error state. Save write failure is silent (the file is not written
-and the UI does not report it).
+There is no loading state. A failed save shows a danger-coloured
+`Save failed (error N).` label (`godot/ui/settings_panel.gd:142-147`); volume writes
+are debounced by 0.25 s (`:79-83`). The label hides on the next successful save
+(`:143-144`).
 
 ---
 
@@ -203,7 +207,8 @@ no click handler).
 
 ### 7.4 State-Specific Behaviour
 
-- Volume, mute, reduced motion and colourblind changes save immediately to
+- Mute, reduced motion and colourblind changes save immediately; volume saves after a
+  0.25 s debounce (`settings_panel.gd:79-83`, `:132-139`). All settings persist to
   `user://hearthlight_save.json` (record version 1).
 - Mute is independent of the volume value: muting does not overwrite the saved volume.
 - Reduced motion affects projectile trails, impact sparks/expansion and flying-enemy bob.
@@ -242,7 +247,8 @@ Settings does not write best-run values. It writes only the four settings fields
 | Toggle Colourblind patterns | `SaveService.set_colorblind(value)` | Boolean |
 | Close | `closed` signal | None |
 
-Every change writes the save file immediately. No analytics or telemetry events exist.
+Every change persists automatically; toggles write immediately and volume writes after a
+0.25 s debounce (`settings_panel.gd:79-83`). No analytics or telemetry events exist.
 
 ---
 
@@ -322,6 +328,8 @@ Every change writes the save file immediately. No analytics or telemetry events 
 - [ ] Tab moves through volume → Mute → Reduced motion → Colourblind patterns → Back with
       a visible focus ring; every control is at least 44 px tall.
 - [ ] All settings persist across relaunch under save record version 1.
+- [ ] A failed save shows `Save failed (error N).` in danger text, and the label clears
+      on the next successful save.
 - [ ] All text pairs meet 4.5:1 at 1280×720.
 - [ ] Compact acceptance (blocked until implemented): at 375×667 the panel fits the
       viewport, controls stack full-width, and every target is at least 44 px tall.
@@ -339,4 +347,4 @@ Every change writes the save file immediately. No analytics or telemetry events 
 | 5 | Help text is 13 px and can overflow 430 px in translation | Layout and readability risk | UI programmer |
 | 6 | No reset-to-defaults or text-size/remap controls | Excluded from v0.1.0; record as limitations | Producer |
 | 7 | Compact reflow is not implemented; 375 px scales the whole panel to 29.3% | Unusable on narrow windows | UI programmer |
-| 8 | Save write failure is silent | Player may believe settings persisted when they did not | UI programmer |
+| 8 | Resolved: save write failure shows a `Save failed (error N).` danger label (`settings_panel.gd:142-147`) | Player sees the failure and can retry; no silent loss | UI programmer |

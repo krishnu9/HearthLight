@@ -3,10 +3,10 @@
 ## Document Status
 
 - Version: 1
-- Last Updated: 2026-12-03
+- Last Updated: 2026-12-05
 - Engine: Godot 4.7.2, GDScript, 2D
 - GDDs Covered: `game-concept.md`, `systems-index.md`, `pathing.md`, `waves.md`, `combat.md`, `targeting.md`, `economy.md`, `save.md`, `ui.md`
-- ADRs Referenced: ADR-0001 through ADR-0006 (all `Proposed`)
+- ADRs Referenced: ADR-0001 through ADR-0006 (all `Accepted`)
 - TD-ARCHITECTURE: NOT ASSESSED — no Director gate was in scope for this run
 - LP-FEASIBILITY: NOT ASSESSED — no Lead Programmer gate was in scope for this run
 
@@ -37,8 +37,8 @@ Runtime checks performed while writing this document:
 |---|---|---|
 | Project boots | `godot --headless --path godot --quit` | Exit 0, Godot 4.7.2 |
 | Project runs 180 frames | `godot --headless --path godot --quit-after 180` | Exit 0, no `SCRIPT ERROR` or `ERROR:` lines |
-| Release export | `godot --headless --path godot --export-release "macOS" build/hearthlight-v0.1.0.zip` | Fails: no `export_presets.cfg`; macOS templates are not installed |
-| Declared test command | `godot --headless --path godot --script res://tests/test_runner.gd` | Not runnable: `godot/tests/` does not exist |
+| Release export | `godot --headless --path godot --export-release "macOS" build/hearthlight-v0.1.0.zip` | Exit 0 (2026-12-05); 60,040,137-byte zip; universal `.app` + `.pck` verified |
+| Declared test command | `godot --headless --path godot --script res://tests/test_runner.gd` | Exit 0; 32 tests / 823 assertions / 0 failed / 0 skipped |
 
 ## Engine Knowledge Gap Summary
 
@@ -47,16 +47,19 @@ The project pins Godot 4.7.2 and uses ordinary 2D APIs: `Node`, `Node2D`,
 `AudioServer`, and `AudioStreamGenerator`. No scene-format, renderer, or
 physics feature used here is undocumented or experimental.
 
-There is no `docs/engine-reference/` library in this worktree, so the ADRs cite
-the pinned project settings and the engine reference skills instead of a
-project-local engine reference. That is a documentation gap, not an engine risk.
+`docs/engine-reference/godot/VERSION.md` pins the engine reference; the ADRs cite
+the pinned project settings and that reference.
 
 The higher-risk areas in this architecture are not Godot APIs:
 
-1. **Renderer and export.** `gl_compatibility` is explicit, but no export preset
-   or macOS template set exists.
-2. **Simulation timing.** The run loop is frame-delta driven, not fixed-tick
-   driven. Speed scales the delta. Behaviour is therefore frame-rate sensitive.
+1. **Renderer and export.** `gl_compatibility` is explicit and `godot/export_presets.cfg`
+   defines the macOS universal release preset. The 4.7.2 templates are installed;
+   the unsigned bundle is verified locally and rejected by Gatekeeper until
+   signing/notarisation is decided (OQ-03).
+2. **Simulation timing.** Resolved 2026-12-05: the run loop is fixed-tick
+   (`SimClock`, 1/60 s, 8-step catch-up clamp). Speed scales the time fed to the
+   accumulator; behaviour is frame-rate independent and covered by determinism
+   tests (`test_sim_clock_*`, `test_play_fixed_step_determinism`).
 3. **Rules dispatch.** `HLRules` resolves rule scripts by string path and method
    name, with fallbacks. A rename can silently select the fallback.
 
@@ -231,9 +234,12 @@ Play._process(delta)
       all spawned and no enemies → _finish_wave()
 ```
 
-This is variable-step simulation. `delta` is the render frame delta, multiplied
-by 1, 2, or 3. There is no accumulator and no fixed tick. ADR-0004 and Known
-Risks record the consequence.
+This is fixed-step simulation. Each render frame feeds
+`delta * HLApp.speed()` into `SimClock`; the clock returns whole 1/60 s steps
+with an 8-step catch-up clamp. Paused or modal-blocked frames feed 0.0.
+Spawning, the wave clock, towers, enemies, projectiles and leak checks all run
+inside the step loop; HUD refresh, pointer hover and input stay frame-based.
+The Open Questions table records the decision and its tests.
 
 ### Player action path
 
@@ -409,19 +415,21 @@ godot --headless --path godot --quit
 # release build
 godot --headless --path godot --export-release "macOS" build/hearthlight-v0.1.0.zip
 
-# tests (declared, not currently runnable)
+# tests (headless suite; exits non-zero on failure)
 godot --headless --path godot --script res://tests/test_runner.gd
 ```
 
-Current export state, verified on 2026-12-03:
+Current export state, verified on 2026-12-05:
 
-- `godot/export_presets.cfg` does not exist.
-- `~/Library/Application Support/Godot/export_templates/` exists but is empty.
-- The export command fails with: `This project doesn't have an export_presets.cfg
-  file at its root.`
-
-The macOS export path is therefore configured as an intention, not a working
-build. ADR-0004 records the renderer choice and this export gap.
+- `godot/export_presets.cfg` exists and defines the macOS universal release preset.
+- The 4.7.2 export templates are installed.
+- `godot --headless --path godot --export-release "macOS" build/hearthlight-v0.1.0.zip`
+  exits 0 and produces `godot/build/hearthlight-v0.1.0.zip` (60,040,137 bytes,
+  SHA-256 `5d5d9256…f6807c`).
+- The bundle contains `HearthLight.app` with a universal `Contents/MacOS/HearthLight`
+  binary and `Contents/Resources/HearthLight.pck`; its headless boot exits 0.
+- The bundle is unsigned (`codesign/codesign=0`), so Gatekeeper rejects it on
+  another Mac until signing/notarisation is decided (OQ-03).
 
 ## API Boundaries
 
@@ -483,16 +491,17 @@ created with this document:
 
 | ADR | Title | Layer | Status |
 |---|---|---|---|
-| ADR-0001 | Rules / presentation boundary | Foundation | Proposed |
-| ADR-0002 | Typed GDScript data instead of Resources | Foundation | Proposed |
-| ADR-0003 | Autoload split: `GameState` and `AudioBus` | Foundation | Proposed |
-| ADR-0004 | Renderer and macOS export choice | Foundation | Proposed |
-| ADR-0005 | Save format and versioning | Foundation | Proposed |
-| ADR-0006 | `HLRules` facade and static dispatch | Foundation | Proposed |
+| ADR-0001 | Rules / presentation boundary | Foundation | Accepted |
+| ADR-0002 | Typed GDScript data instead of Resources | Foundation | Accepted |
+| ADR-0003 | Autoload split: `GameState` and `AudioBus` | Foundation | Accepted |
+| ADR-0004 | Renderer and macOS export choice | Foundation | Accepted |
+| ADR-0005 | Save format and versioning | Foundation | Accepted |
+| ADR-0006 | `HLRules` facade and static dispatch | Foundation | Accepted |
 
-Traceability is partial. The GDDs carry acceptance criteria (GC, PA, WV, EC,
-SV, and UI IDs). The ADRs map to those criteria in their GDD Requirements
-Addressed tables. No TR registry exists in this worktree, so this document does
+Traceability is maintained in `docs/architecture/tr-registry.yaml`,
+`docs/architecture/requirements-traceability.md` and the ADRs' GDD Requirements
+Addressed tables. The GDDs carry acceptance criteria (GC, PA, WV, EC,
+SV, and UI IDs). This document does
 not invent TR-IDs.
 
 ## Required ADRs
@@ -506,10 +515,13 @@ Foundation, before further implementation:
 - ADR-0005 — save format and versioning.
 - ADR-0006 — rules facade and dispatch.
 
+Resolved 2026-12-05:
+
+- Simulation timing: fixed tick, 1/60 s with an 8-step catch-up clamp
+  (`godot/src/rules/sim_clock.gd`), covered by determinism tests.
+
 Core, before the relevant system is changed:
 
-- Simulation timing: fixed tick versus frame-delta. The current loop is
-  frame-delta driven and not deterministic.
 - Scene transition ownership: who may call `change_scene_to_file`.
 
 Deferred:
@@ -521,9 +533,9 @@ Deferred:
 
 | Risk | Evidence | Impact | Mitigation |
 |---|---|---|---|
-| macOS export cannot run | No `export_presets.cfg`; empty export template directory | No release artifact | Create the preset, install 4.7.2 export templates, then re-run the export command |
-| Declared test target is absent | `project.yaml` points at `res://tests/test_runner.gd`; `godot/tests/` does not exist | No automated verification | Add a headless test runner or change the declared command |
-| Simulation is frame-delta driven | `dt = delta * HLApp.speed()` in `play.gd`; no accumulator | Different frame rates change movement, cooldowns, and spawn cadence | Add a fixed-tick accumulator before tuning or replay work |
+| macOS export runs but is unsigned | `godot/export_presets.cfg` sets `codesign/codesign=0`; `spctl` rejects the unpacked bundle | Another Mac may block first launch | Decide signing/notarisation (OQ-03); the local artifact and headless boot are verified |
+| Test target is present and green | `godot/tests/test_runner.gd`; 32 tests / 823 assertions / 0 failed (2026-12-05) | None | Keep the CI workflow and rerun on every change |
+| Simulation is fixed-tick | `SimClock.feed(delta * HLApp.speed())` in `play.gd`; 1/60 s step, 8-step clamp | Excess catch-up time is dropped under extreme stalls (reported, not silent) | Covered by `test_sim_clock_*` and `test_play_fixed_step_determinism`; no action open |
 | `HLRules` canonical paths are stale | `RULE_PATHS` names `path_rules.gd` etc.; actual files are `path.gd`, `combat.gd`, … | Dispatch relies on the directory scan | Update `RULE_PATHS` to the real file names and assert each script loads |
 | `HLRules` caches a failed lookup | `_scripts[key] = found` stores `null`; later calls return the cached null | A transient load failure becomes permanent for the session | Cache only successful loads, or clear on failure |
 | Duplicate rule logic | `HLRules` fallbacks mirror `src/rules/*.gd` | Two implementations can diverge silently | Keep fallbacks contract-only and add parity tests, or remove them once rules are guaranteed present |
@@ -538,7 +550,7 @@ Deferred:
 
 | ID | Question | Priority | Resolution path |
 |---|---|---|---|
-| OQ-01 | Should the run simulation become fixed-tick before balance work? | High | Core ADR on simulation timing |
+| OQ-01 | Should the run simulation become fixed-tick before balance work? | High | **Closed 2026-12-05** — yes. `SimClock` (1/60 s, 8-step clamp) wired into `play.gd`; determinism evidence in `godot/tests/test_runner.gd` and `production/qa/evidence/test-run-2026-12-05.txt`. No separate ADR: ADR-0006's rules/presentation boundary is unchanged. |
 | OQ-02 | Should `HLRules` fallbacks remain after the rules layer is complete? | Medium | ADR-0006 review |
 | OQ-03 | Which macOS distribution channel is the target (local zip, notarised app, Steam)? | Medium | ADR-0004 follow-up |
 | OQ-04 | When does the project need save migration rather than version rejection? | Low | ADR-0005 follow-up |

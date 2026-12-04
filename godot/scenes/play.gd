@@ -9,6 +9,8 @@ const DEFEAT_SCENE := preload("res://scenes/defeat.tscn")
 
 const BOARD_RECT := Rect2(0, 80, 960, 640)
 const PREP_SECONDS := 20.0
+const SIM_STEP_SECONDS := SimClock.DEFAULT_STEP_SECONDS
+const SIM_MAX_CATCHUP_STEPS := SimClock.DEFAULT_MAX_STEPS
 
 var hud: Control
 var _tower_layer: Node2D
@@ -43,6 +45,9 @@ var _wave_started := false
 var _ended := false
 var _hud_timer := 0.0
 var _shot_tone_cooldown := 0.0
+var _sim_clock: SimClock = null
+var _sim_steps_run: int = 0
+var _sim_time_dropped: float = 0.0
 
 
 func _ready() -> void:
@@ -55,6 +60,7 @@ func _ready() -> void:
 	if HLApp.wave() > 20:
 		HLApp.set_wave(20)
 	_hud_timer = 0.0
+	_sim_clock = SimClock.new(SIM_STEP_SECONDS, SIM_MAX_CATCHUP_STEPS)
 	hud = $HUDLayer/HUD
 	_tower_layer = $Towers
 	_enemy_layer = $Enemies
@@ -130,8 +136,20 @@ func _process(delta: float) -> void:
 		_hud_timer = 0.0
 		_update_hud()
 	if HLApp.paused() or hud.has_modal():
+		_sim_clock.feed(0.0)
 		return
-	var dt := delta * HLApp.speed()
+	var steps := _sim_clock.feed(delta * HLApp.speed())
+	_sim_time_dropped += _sim_clock.dropped_time()
+	for _step in range(steps):
+		if _ended:
+			break
+		_step_simulation(_sim_clock.step_size())
+
+
+func _step_simulation(dt: float) -> void:
+	if _ended:
+		return
+	_sim_steps_run += 1
 	_shot_tone_cooldown = maxf(_shot_tone_cooldown - dt, 0.0)
 	if _phase == "build":
 		_prep_clock = maxf(_prep_clock - dt, 0.0)

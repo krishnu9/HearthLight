@@ -1,6 +1,6 @@
 # UX Spec: Selected Tower Panel
 
-> **Status**: In Design
+> **Status**: APPROVED (2026-12-05; see `ux-review-2026-12-05.md`)
 > **Author**: user + designer
 > **Last Updated**: 2026-12-03
 > **Journey Phase(s)**: Preparation and wave (inspection and spend decisions)

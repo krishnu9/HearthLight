@@ -1,10 +1,10 @@
 # Control Manifest
 
 > **Engine**: Godot 4.7.2 (GDScript, 2D, `gl_compatibility`)
-> **Last Updated**: 2026-12-03
-> **Manifest Version**: 2026-12-03
+> **Last Updated**: 2026-12-05
+> **Manifest Version**: 2026-12-05
 > **ADRs Covered**: ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0006
-> **ADR Status**: all six are `Proposed`; acceptance is pending
+> **ADR Status**: all six are `Accepted`
 > **Status**: Active — regenerate with `/create-control-manifest update` when ADRs change
 > **Gate**: `TD-MANIFEST: NOT ASSESSED — no technical-director gate was in scope for this run`
 
@@ -19,14 +19,14 @@ rules.
 
 **Inputs:**
 
-- ADRs: six, all `Proposed` (see header).
+- ADRs: six, all `Accepted` (see header).
 - `project.yaml`: engine/config present; `naming.*` and `performance.*` are
-  **absent**, so the global tables below use the observed codebase convention and
-  mark budgets unresolved.
+  configured (60 fps, 16.67 ms budget, 200 draw calls, 512 MB, `enforce: warn`),
+  so the tables below are normative and the budgets are set.
 - `.claude/docs/technical-preferences.md`: template placeholders only; no
   forbidden patterns or approved libraries are configured.
-- `docs/engine-reference/godot/`: **absent** in this worktree, so there is no
-  project-local deprecated-API list. Forbidden APIs below come from the ADRs.
+- `docs/engine-reference/godot/VERSION.md`: present; it pins the engine
+  reference used by the ADRs.
 
 ---
 
@@ -240,10 +240,11 @@ the keys to `project.yaml` to make them normative.
 
 | Target | Value | Source |
 |---|---|---|
-| Framerate | 60 fps recommended; not configured | **unresolved** — `project.yaml performance.*` absent |
-| Frame budget | 16.6 ms at 60 fps; not measured | **unresolved** |
-| Draw calls | No limit set; primitive 2D only | **unresolved** — ADR-0004 notes 600-cell immediate draw |
-| Memory ceiling | No limit set; no textures or audio assets | **unresolved** |
+| Framerate | 60 fps | `project.yaml performance.target_framerate` |
+| Frame budget | 16.67 ms | `project.yaml performance.frame_budget_ms` |
+| Draw calls | 200 | `project.yaml performance.draw_call_limit` |
+| Memory ceiling | 512 MB | `project.yaml performance.memory_ceiling_mb` |
+| Enforcement | `warn` | `project.yaml performance.enforce` |
 
 Do not cite a budget as approved until `project.yaml` or an ADR records it.
 
@@ -302,7 +303,7 @@ touches one of these must either fix it or explicitly keep it out of scope.
 
 | Input | Effect | Resolution |
 |---|---|---|
-| Accepted ADR status | Manifest rules are based on `Proposed` decisions | Accept or revise ADR-0001…0006, then regenerate |
+| Accepted ADR status | Resolved 2026-12-03: ADR-0001…0006 are `Accepted`; this manifest was regenerated 2026-12-05 | None |
 | `naming.*`, `performance.*` in `project.yaml` | Naming is observed, budgets are unresolved | Run `/setup-engine` or add the keys |
 | `.claude/docs/technical-preferences.md` | No configured forbidden patterns or libraries | Populate before story writing |
 | `docs/engine-reference/godot/` | No project-local deprecated-API list | Add the engine reference before engine-sensitive stories |

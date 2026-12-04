@@ -1,0 +1,149 @@
+HearthLight Godot v0.1.0 - build and artifact verification
+Date: 2026-12-05
+Working directory: /Users/krishnupradhan/Developer/HearthLight
+
+Captured command output. Long Godot progress logs are abbreviated to the
+command, its exit code and the key result lines; the text shown is verbatim.
+
+$ godot --version
+4.7.2.stable.official.ed1daf0bf
+
+$ godot --headless --path godot --import
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+[ DONE ] first_scan_filesystem
+[ DONE ] loading_editor_layout
+exit 0
+
+$ godot --headless --path godot --quit
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+quit_exit=0
+
+$ godot --path godot --quit-after 2
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4 Pro
+run_exit=0
+
+$ godot --path godot --editor --quit-after 2
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4 Pro
+WARNING: Scan thread aborted...
+     at: _notification (editor/file_system/editor_file_system.cpp:1757)
+editor_exit=0
+
+$ ls -l godot/build/hearthlight-v0.1.0.zip
+-rw-r--r--@ 1 krishnupradhan  staff  60032191 Dec  4 20:05 godot/build/hearthlight-v0.1.0.zip
+
+$ shasum -a 256 godot/build/hearthlight-v0.1.0.zip
+a0840274772b8a13334d1819adb2dd521311cab12af2d0e60fc3edabee60600e  godot/build/hearthlight-v0.1.0.zip
+
+$ unzip -l godot/build/hearthlight-v0.1.0.zip
+Archive:  godot/build/hearthlight-v0.1.0.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+170132160  12-03-2026 13:21   HearthLight.app/Contents/MacOS/HearthLight
+   301490  12-03-2026 13:21   HearthLight.app/Contents/Resources/icon.icns
+   179576  12-03-2026 13:21   HearthLight.app/Contents/Resources/HearthLight.pck
+      229  12-03-2026 13:21   HearthLight.app/Contents/Resources/PrivacyInfo.xcprivacy
+     1777  12-03-2026 13:21   HearthLight.app/Contents/Info.plist
+        9  12-03-2026 13:21   HearthLight.app/Contents/PkgInfo
+---------                     -------
+170615241                     6 files
+
+$ unzip -o godot/build/hearthlight-v0.1.0.zip -d /tmp/hl-unzip-check.2sJO1C
+  inflating: /tmp/hl-unzip-check.2sJO1C/HearthLight.app/Contents/Resources/PrivacyInfo.xcprivacy
+  inflating: /tmp/hl-unzip-check.2sJO1C/HearthLight.app/Contents/Info.plist
+  inflating: /tmp/hl-unzip-check.2sJO1C/HearthLight.app/Contents/PkgInfo
+unzip_exit=0
+
+$ xattr -dr com.apple.quarantine /tmp/hl-unzip-check.2sJO1C/HearthLight.app
+xattr_exit=0
+
+$ godot --headless --path godot --export-release "macOS" /tmp/hl-export-verify.zip
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+[ DONE ] savepack
+[ 75% ] export | Making ZIP
+[ DONE ] export
+export_exit=0
+-rw-r--r--@ 1 krishnupradhan  wheel  60032187 Dec  5 00:49 /tmp/hl-export-verify.zip
+
+$ /tmp/hl-artifact-check.g1zsir/HearthLight.app/Contents/MacOS/HearthLight --headless --quit
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+artifact_headless_exit=0
+
+Current-source re-check (after the fixed-step lane landed):
+
+$ godot --headless --path godot --import
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+[ DONE ] first_scan_filesystem
+[ DONE ] loading_editor_layout
+import_exit=0
+
+$ godot --headless --path godot --export-release "macOS" /tmp/hl-export-current.zip
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+[ DONE ] savepack
+[ 75% ] export | Making ZIP
+[ DONE ] export
+export_current_exit=0
+-rw-r--r--@ 1 krishnupradhan  wheel  60040137 Dec  5 01:03 /tmp/hl-export-current.zip
+
+$ shasum -a 256 /tmp/hl-export-current.zip
+b61a8b74fc3acc1e301bc09e7fdcd67494f4f53cca521407229f07a185e0a104  /tmp/hl-export-current.zip
+
+$ /tmp/hl-current-artifact.aJNtew/HearthLight.app/Contents/MacOS/HearthLight --headless --quit
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+current_artifact_headless_exit=0
+
+Artifact note: godot/build/hearthlight-v0.1.0.zip is the artifact the owner
+played on 2026-12-05 (SHA-256 a084...). The current source, which now contains
+the fixed-step SimClock work, also exports successfully to /tmp (SHA-256 b61a...),
+but that /tmp output was not substituted for the checked-in artifact.
+
+$ codesign -dv --verbose=2 /tmp/hl-artifact-check.g1zsir/HearthLight.app
+Identifier=godot.macos.template_release.arm64
+Format=app bundle with Mach-O universal (x86_64 arm64)
+Info.plist=not bound
+Sealed Resources=none
+codesign_exit=0
+
+$ spctl -a -vv --type execute /tmp/hl-artifact-check.g1zsir/HearthLight.app
+/tmp/hl-artifact-check.g1zsir/HearthLight.app: code has no resources but signature indicates they must be present
+spctl_exit=1
+
+Signing note: godot/export_presets.cfg sets codesign/codesign=0, so this project
+does not sign the exported app bundle. The codesign output above reports the
+Godot template executable signature and an unbound bundle Info.plist; it is not
+a project-signed and notarized bundle. Gatekeeper assessment with spctl rejects
+the bundle.
+
+## Addendum 2026-12-05 01:07 — shipped artifact rebuilt from fixed-tick source
+
+The pre-fixed-tick artifact the owner played was preserved (copy, not move) as
+`godot/build/hearthlight-v0.1.0-owner-playtest.zip` (60,032,191 bytes, SHA-256
+a084...). The DoD artifact path was then rebuilt from the current source:
+
+$ godot --headless --path godot --export-release "macOS" build/hearthlight-v0.1.0.zip
+export_exit=0
+[ DONE ] savepack
+[ DONE ] export
+
+$ shasum -a 256 godot/build/hearthlight-v0.1.0.zip
+5d5d9256eb664445ef01b0445774ec2ee2f384045bf329bd73460e9ad9f6807c  godot/build/hearthlight-v0.1.0.zip
+
+$ ls -l godot/build/hearthlight-v0.1.0.zip
+60040137 bytes
+
+$ unzip -l godot/build/hearthlight-v0.1.0.zip
+HearthLight.app/Contents/MacOS/HearthLight
+HearthLight.app/Contents/Resources/icon.icns
+HearthLight.app/Contents/Resources/HearthLight.pck
+HearthLight.app/Contents/Resources/PrivacyInfo.xcprivacy
+HearthLight.app/Contents/Info.plist
+HearthLight.app/Contents/PkgInfo
+
+$ <unpacked>/HearthLight.app/Contents/MacOS/HearthLight --headless --quit-after 180
+boot_exit=0; 0 SCRIPT ERROR lines
+
+Scope note: the owner's windowed confirmation applies to the preserved
+pre-fixed-tick build, not to this rebuild. The rebuild differs only by the
+SimClock fixed-step change, which the headless suite covers with frame-rate
+determinism tests; no windowed re-play of the rebuild is recorded yet.

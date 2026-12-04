@@ -1,6 +1,6 @@
 # UX Spec: Wave Controls and Preview
 
-> **Status**: In Design
+> **Status**: APPROVED (2026-12-05; see `ux-review-2026-12-05.md`)
 > **Author**: user + designer
 > **Last Updated**: 2026-12-03
 > **Journey Phase(s)**: Preparation and wave; the run's pacing loop
@@ -164,7 +164,7 @@ preview while the board remains visible.
 | Preparation | Run start / wave clear | Clock counts down from 20; `Start wave` and `Call early +{bonus}g` enabled; preview shows the upcoming wave |
 | Preparation ending | Clock < 1 s | Bonus label falls toward `+0g`; auto-start at zero |
 | Wave | Start / call / auto | Clock reads `Wave {n} in progress`; start/call disabled; preview shows the following wave |
-| Story wave | Wave 1, 10, 20 start | Banner appears for 5 s; phase word (`Dusk` / `Midnight` / `First light`) appears under the clock |
+| Story wave | Wave 1, 10, 20 start | Banner appears for 5 s; a board click or `Space` during the wave dismisses it early; phase word (`Dusk` / `Midnight` / `First light`) appears under the clock |
 | Wave clear | Last enemy resolved | Toast `Wave {n} cleared. +{bonus}g`; next preparation begins |
 | Wave 20 | Final wave | No following preview: `Next: —`; clearing with ≥1 window ends in Victory |
 | Defeat | Windows reach 0 | HUD hidden; Defeat overlay |
@@ -192,7 +192,10 @@ countdown.
 | `Tab` / `Shift+Tab` | Reach Start / Call | Focus ring | Focus |
 
 `Space` while a focused control owns input is left to the GUI, so it activates that
-control rather than calling the wave. Auto-repeat is ignored.
+control rather than calling the wave. During a wave, `Space` dismisses a visible
+story banner when no control owns focus (`godot/scenes/play.gd:244-252`). `Enter`
+places an armed tower or activates the focused control; it does not dismiss the
+banner (`:319-325`). Auto-repeat is ignored.
 
 ### 7.2 Focus Order
 
@@ -259,7 +262,8 @@ No analytics or telemetry events exist in v0.1.0.
 ## 10. Transitions & Animations
 
 - Prep clock updates in place; no pulsing, flashing or colour-only urgency.
-- Story banner appears and disappears without focus change; the 5 s timer is fixed.
+- Story banner appears and disappears without focus change; the 5 s timer is fixed,
+  and a board click or `Space` during a wave can dismiss it early.
 - No wave-start slide, shake or flash. Reduced motion has no effect here.
 - The preview swaps text when the wave changes; no transition.
 
@@ -293,7 +297,8 @@ No analytics or telemetry events exist in v0.1.0.
   and it changes frequently, so it is not a live region. A low-vision player must read
   the number or use the `Call early` tooltip.
 - **Banner**: 5 s auto-dismiss with authored flavour, not actionable instructions. It
-  does not take focus.
+  does not take focus; a board click or `Space` during a wave dismisses it
+  early (`play.gd:199-201`, `:244-252`).
 - **Text size**: preview is 12 px and clock 13 px at 720p; below the 18 px PC baseline.
 - **Motion**: none on this surface; reduced motion irrelevant.
 
@@ -329,7 +334,8 @@ No analytics or telemetry events exist in v0.1.0.
 - [ ] Wave 7 preview includes the flying marker `ᛉ` before the Banshee group; wave 20
       includes `◆`, `◆ Boss this wave`, and `New this wave: The Horned Hunter`.
 - [ ] Story banners appear only at waves 1, 10 and 20 with the exact three lines, last
-      5 s, and never take focus.
+      at most 5 s, and never take focus; a left click or `Space` during a wave
+      dismisses one early.
 - [ ] `Space` calls early during preparation when no control owns focus; `F` cycles speed
       1× → 2× → 3× → 1×; Tab reaches Start/Call in that order.
 - [ ] Start/Call are at least 44 px tall and their text meets 4.5:1 at 1280×720.
@@ -342,8 +348,8 @@ No analytics or telemetry events exist in v0.1.0.
 
 | # | Question / gap | Impact | Owner |
 |---:|---|---|---|
-| 1 | `Space` during a wave toggles pause in `play.gd`, while DESIGN-CONCEPT §12 describes Space as early-call/focused-control only | Ambiguous keyboard contract mid-wave | UX / gameplay |
-| 2 | `Q` / `W` / `E` are mapped to speed 1/2/3 in `project.godot` and handled, but are not advertised in HUD copy | Hidden shortcuts; inconsistent with `F` | UX / UI programmer |
+| 1 | Resolved: `Space` during a wave dismisses a visible story banner when no control owns focus (`play.gd:244-252`); `Enter` places/activates (`:319-325`); pause is `P` / `Esc` (`:223-238`) | Keyboard contract matches code; no mid-wave pause ambiguity | UX / gameplay |
+| 2 | Resolved: `Q` / `W` / `E` are mapped to speed 1/2/3 and advertised in the speed tooltip (`hud.gd:100`) and menu hint (`menu.gd:72`) | Shortcuts are discoverable; `F` remains the documented cycle | UX / UI programmer |
 | 3 | Preview text is 12 px at 720p | Below the PC 18 px baseline | UX / UI programmer |
 | 4 | `Next: —` is shown after wave 20 while docs say the preview is "empty" | Minor copy/spec mismatch | UX |
 | 5 | No screen-reader announcement of the clock or preview | Blind/low-vision players miss pacing | Producer |
