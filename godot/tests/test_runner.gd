@@ -46,6 +46,11 @@ func _initialize() -> void:
 		"test_full_loop_victory",
 		"test_defeat_run",
 		"test_save_relaunch_and_bak",
+		"test_sim_clock_frame_rate_invariance",
+		"test_sim_clock_speed_scaling",
+		"test_sim_clock_pause_and_clamp",
+		"test_sim_clock_sequence_determinism",
+		"test_play_fixed_step_determinism",
 		"test_keyboard_only_path",
 	]
 
@@ -1468,6 +1473,210 @@ func test_save_relaunch_and_bak() -> bool:
 	HLApp.audio_volume(1.0)
 	HLApp.audio_mute(false)
 	return true
+
+
+# --- fixed-step simulation clock -------------------------------------------
+
+func test_sim_clock_frame_rate_invariance() -> bool:
+	var totals: Array[int] = []
+	for fps_raw in [30, 60, 144]:
+		var fps: int = int(fps_raw)
+		var clock := SimClock.new()
+		var frames: int = int(round(2.0 * float(fps)))
+		var delta := 1.0 / float(fps)
+		var steps := 0
+		for _frame in range(frames):
+			steps += clock.feed(delta)
+		totals.append(steps)
+		check_approx(clock.step_size(), 1.0 / 60.0, 1.0e-12, "default step at %d fps" % fps)
+		check_eq(clock.max_steps(), 8, "default catch-up clamp at %d fps" % fps)
+		check_approx(clock.total_dropped_time(), 0.0, 1.0e-9, "no dropped time at %d fps" % fps)
+		check_approx(clock.accumulator(), 0.0, 1.0e-9, "accumulator drains at %d fps" % fps)
+		check_eq(steps, 120, "%d fps runs 120 steps in two seconds" % fps)
+	check_eq(totals[0], totals[1], "30 fps and 60 fps total steps match")
+	check_eq(totals[1], totals[2], "60 fps and 144 fps total steps match")
+	return true
+
+
+func test_sim_clock_speed_scaling() -> bool:
+	var per_speed: Array[int] = []
+	var wall_frame := 1.0 / 60.0
+	for speed_raw in [1.0, 2.0, 3.0]:
+		var speed: float = float(speed_raw)
+		var clock := SimClock.new()
+		var steps := 0
+		for _frame in range(60):
+			steps += clock.feed(wall_frame * speed)
+		per_speed.append(steps)
+		check_eq(steps, int(60.0 * speed), "speed %.0fx scales steps proportionally" % speed)
+	check_eq(per_speed[1], per_speed[0] * 2, "2x doubles the step count")
+	check_eq(per_speed[2], per_speed[0] * 3, "3x triples the step count")
+	return true
+
+
+func test_sim_clock_pause_and_clamp() -> bool:
+	var paused := SimClock.new()
+	check_eq(
+		paused.feed(0.5 * SimClock.DEFAULT_STEP_SECONDS),
+		0,
+		"partial frame waits for a whole step"
+	)
+	var held := paused.accumulator()
+	check_true(held > 0.0, "partial frame retained in the accumulator")
+	for frame in range(5):
+		check_eq(paused.feed(0.0), 0, "pause frame %d feeds zero steps" % frame)
+	check_approx(paused.accumulator(), held, 1.0e-12, "pause preserves the accumulator")
+	check_approx(paused.total_dropped_time(), 0.0, 1.0e-12, "pause drops no time")
+
+	var clamped := SimClock.new()
+	var steps := clamped.feed(1.0)
+	check_eq(steps, 8, "catch-up clamp bounds work to 8 steps")
+	check_approx(clamped.dropped_time(), 52.0 / 60.0, 1.0e-9, "clamped feed reports dropped time")
+	check_approx(clamped.total_dropped_time(), 52.0 / 60.0, 1.0e-9, "dropped time accumulates")
+	check_true(clamped.accumulator() < clamped.step_size(), "clamped accumulator stays below one step")
+	check_approx(
+		float(steps) * clamped.step_size() + clamped.dropped_time(),
+		1.0,
+		1.0e-9,
+		"steps plus dropped time account for the fed wall time"
+	)
+	check_eq(clamped.feed(0.0), 0, "zero feed after a clamp runs no catch-up")
+	check_approx(clamped.dropped_time(), 0.0, 1.0e-12, "zero feed reports no new dropped time")
+
+	var exact := SimClock.new()
+	check_eq(exact.feed(8.0 / 60.0), 8, "exactly the clamp limit is not clamped")
+	check_approx(exact.dropped_time(), 0.0, 1.0e-12, "exactly the clamp limit drops nothing")
+	return true
+
+
+func test_sim_clock_sequence_determinism() -> bool:
+	var at_30 := _clock_sequence(30, 2.0)
+	var at_144 := _clock_sequence(144, 2.0)
+	check_eq(int(at_30["steps"]), 120, "sequence at 30 fps has 120 steps")
+	check_eq(int(at_144["steps"]), 120, "sequence at 144 fps has 120 steps")
+	check_eq(at_30["ticks"], at_144["ticks"], "same elapsed time yields the same tick sequence")
+	check_eq(at_30["position"], at_144["position"], "same elapsed time yields the same state")
+	var replay := _clock_sequence(30, 2.0)
+	check_eq(at_30["ticks"], replay["ticks"], "same inputs replay the same tick sequence")
+	check_eq(at_30["position"], replay["position"], "same inputs replay the same state")
+	return true
+
+
+func _clock_sequence(fps: int, seconds: float) -> Dictionary:
+	var clock := SimClock.new()
+	var frames: int = int(round(seconds * float(fps)))
+	var delta := 1.0 / float(fps)
+	var ticks: Array[int] = []
+	var position := 0.0
+	var velocity := 37.0
+	for _frame in range(frames):
+		var steps := clock.feed(delta)
+		for _tick in range(steps):
+			position += velocity * clock.step_size()
+			ticks.append(ticks.size() + 1)
+	return {
+		"steps": ticks.size(),
+		"ticks": ticks,
+		"position": position,
+	}
+
+
+func test_play_fixed_step_determinism() -> bool:
+	var play_30: Node = await _prepare_deterministic_play()
+	check_true(play_30 != null, "deterministic play scene instantiates at 30 fps")
+	if play_30 == null:
+		return true
+	_run_play_frames(play_30, 30, 1.0)
+	var steps_before_pause := int(play_30._sim_steps_run)
+	var elapsed_before_pause := float(play_30._wave_elapsed)
+	play_30.hud.set_paused(true)
+	for _frame in range(5):
+		play_30._process(1.0)
+	play_30.hud.set_paused(false)
+	check_eq(int(play_30._sim_steps_run), steps_before_pause, "paused play runs no fixed steps")
+	check_eq(float(play_30._wave_elapsed), elapsed_before_pause, "paused play keeps the wave clock")
+	check_approx(float(play_30._sim_clock.accumulator()), 0.0, 1.0e-12, "paused play adds no time")
+	var run_30: Dictionary = _run_play_frames(play_30, 30, 0.0)
+	await _dispose_nodes([play_30])
+
+	var play_100: Node = await _prepare_deterministic_play()
+	check_true(play_100 != null, "deterministic play scene instantiates at 100 fps")
+	if play_100 == null:
+		return true
+	var run_100: Dictionary = _run_play_frames(play_100, 100, 1.0)
+	await _dispose_nodes([play_100])
+
+	check_eq(root.get_child_count(), _root_children, "determinism runs leave no orphan root children")
+	check_eq(int(run_30["steps"]), 60, "30 fps runs 60 fixed steps in one second")
+	check_eq(int(run_100["steps"]), 60, "100 fps runs 60 fixed steps in one second")
+	check_eq(int(run_30["steps"]), int(run_100["steps"]), "step count is frame-rate invariant")
+	check_eq(run_30["wave_elapsed"], run_100["wave_elapsed"], "wave clock state matches exactly")
+	check_eq(run_30["enemy_distance"], run_100["enemy_distance"], "enemy distance matches exactly")
+	check_eq(run_30["enemy_x"], run_100["enemy_x"], "enemy x matches exactly")
+	check_eq(run_30["enemy_y"], run_100["enemy_y"], "enemy y matches exactly")
+	check_eq(int(run_30["next_enemy_id"]), int(run_100["next_enemy_id"]), "spawn id state matches")
+	check_eq(int(run_30["windows"]), int(run_100["windows"]), "windows state matches")
+	check_eq(int(run_30["wave"]), int(run_100["wave"]), "wave state matches")
+	check_approx(float(run_30["accumulator"]), 0.0, 1.0e-9, "30 fps accumulator drains")
+	check_approx(float(run_100["accumulator"]), 0.0, 1.0e-9, "100 fps accumulator drains")
+	check_approx(float(run_30["dropped"]), 0.0, 1.0e-9, "30 fps drops no time")
+	check_approx(float(run_100["dropped"]), 0.0, 1.0e-9, "100 fps drops no time")
+	return true
+
+
+func _prepare_deterministic_play() -> Node:
+	_reset_task_state()
+	var play: Node = _instantiate_scene("res://scenes/play.tscn")
+	if play == null:
+		return null
+	root.add_child(play)
+	await process_frame
+	await process_frame
+	play.set_process(false)
+	play._phase = "wave"
+	play._wave_started = true
+	play._spawn_schedule = []
+	play._spawn_cursor = 0
+	play._wave_total = 0
+	play._wave_elapsed = 0.0
+	play._towers.clear()
+	play._enemies.clear()
+	play._projectiles.clear()
+	play._next_enemy_id = 1
+	play._spawn_enemy("barghest", "north")
+	play._sim_clock.reset()
+	play._sim_steps_run = 0
+	play._sim_time_dropped = 0.0
+	HLApp.set_wave(1)
+	HLApp.set_phase("wave")
+	HLApp.set_speed(1.0)
+	HLApp.set_paused(false)
+	return play
+
+
+func _run_play_frames(play: Node, fps: int, seconds: float) -> Dictionary:
+	var frames: int = int(round(seconds * float(fps)))
+	var delta := 1.0 / float(fps)
+	for _frame in range(frames):
+		play._process(delta)
+	var enemy: Node2D = play._enemies[0] if not play._enemies.is_empty() else null
+	var result: Dictionary = {
+		"steps": int(play._sim_steps_run),
+		"wave_elapsed": float(play._wave_elapsed),
+		"enemy_distance": -1.0,
+		"enemy_x": -1.0,
+		"enemy_y": -1.0,
+		"next_enemy_id": int(play._next_enemy_id),
+		"windows": HLApp.windows(),
+		"wave": HLApp.wave(),
+		"accumulator": float(play._sim_clock.accumulator()),
+		"dropped": float(play._sim_time_dropped),
+	}
+	if enemy != null:
+		result["enemy_distance"] = float(enemy.distance)
+		result["enemy_x"] = float(enemy.position.x)
+		result["enemy_y"] = float(enemy.position.y)
+	return result
 
 
 # --- keyboard-only path -----------------------------------------------------

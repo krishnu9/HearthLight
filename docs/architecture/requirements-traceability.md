@@ -2,6 +2,7 @@
 
 > **Status**: Active
 > **Generated**: 2026-12-03
+> **Evidence updated**: 2026-12-05
 > **Engine**: Godot 4.7.2 (GDScript, 2D)
 > **Registry**: `docs/architecture/tr-registry.yaml` (source of truth for IDs, summaries and notes)
 > **ADRs**: ADR-0001 … ADR-0006, all `Proposed`
@@ -50,10 +51,10 @@ the desktop macOS v0.1.0 target.
 | TR-ID | Status | Note |
 |---|---|---|
 | TR-GC-03 | partial | Start values are duplicated in `EconomyRules.START_GOLD` and `HLApp` fallbacks. |
-| TR-GC-10 | partial | Frame-delta simulation; no fixed-tick decision (architecture OQ-01). |
+| TR-GC-10 | covered | Fixed-step `SimClock` (1/60 s, 8-step clamp) wired into `play.gd`; determinism tests added 2026-12-05 (OQ-01 closed). |
 | TR-GC-14 | partial | Passes at 1280×720; `aspect="keep"` shrinks physical targets below base at smaller windows. |
 | TR-PA-04 | partial | `WindowMarks` overwrites its minimum size and can overlap the windows label. |
-| TR-WV-11 | partial | Delta-scaled schedule; game-time semantics hold, wall-clock reproducibility is frame-dependent. |
+| TR-WV-11 | covered | Spawning runs inside the fixed-step loop; the same elapsed game time produces the same steps at 30/60/144 fps (2026-12-05). |
 | TR-SV-08 | partial | Enforced by `HLRules.save_deserialize` only; `SaveRules.deserialize` accepts and rewrites any version. |
 | TR-SV-12 | partial | The volume slider writes on every value tick, not on drag end. |
 | TR-UI-01 | partial | `WindowMarks` minimum size is overwritten and can overlap the label. |
@@ -352,27 +353,55 @@ the desktop macOS v0.1.0 target.
 | No presentation-layer ADR | 47 requirements, notably TR-UI-13/14/15/16/18, TR-UXH-01/03/06/07/10/11/12, TR-UXT-01/06/07/08/09/10, TR-UXW-10/11, TR-UXS-05/06/07/09/10, TR-UXE-04/09/10/11, TR-ACC-01/02/03/05/07/08 | Layout, palette, focus and accessibility rules have no decision record; a story can change them without an ADR. |
 | Compact layout has no decision and no code | TR-UXB-10, TR-UXH-12, TR-UXT-10, TR-UXW-11, TR-UXS-10, TR-UXE-11, TR-ACC-08 | Six normative UX acceptance blocks cannot pass; `aspect="keep"` is the de facto (undocumented) strategy. |
 | Per-bus audio volume is a documented cut | TR-UI-09 | Deliberate v0.1.0 cut (`ui-ux/story-012`); reopening needs a save-schema change and an ADR. |
-| Simulation timing is undecided | TR-GC-10, TR-WV-11 | The run is frame-delta driven; balance and replay work depend on a Core ADR (architecture OQ-01). |
+| Simulation timing is **resolved** (2026-12-05) | TR-GC-10, TR-WV-11 | Fixed-step `SimClock` (1/60 s, 8-step catch-up clamp) with determinism tests; no open decision, no separate ADR (ADR-0006 boundary unchanged). |
 | No accessibility-tree decision | TR-UI-18, TR-ACC-08 | Screen-reader output is correctly marked blocked but has no owner or ADR. |
 
 ---
 
 ## 5. Verification Evidence
 
-Commands run against this worktree on 2026-12-03:
+### 5.1 Current build verification (2026-12-05)
 
-| Check | Command | Result |
-|---|---|---|
-| Engine version | `godot --version` | `4.7.2.stable.official.ed1daf0bf` |
-| Project import | `godot --headless --path godot --import` | Exit 0 |
-| Smoke run | `godot --headless --path godot --fixed-fps 60 --quit-after 300` | No `SCRIPT ERROR` or `ERROR:` lines |
-| Declared tests | `godot --headless --path godot --script res://tests/test_runner.gd` | Exit 0; 16 tests, 347 assertions, 0 failed |
-| Export preset | `ls godot/export_presets.cfg` | Absent; declared build command cannot run |
-| Registry schema | Ruby `YAML.load_file` | 182 requirements; 155 covered / 17 partial / 10 gap |
+Commands run from `/Users/krishnupradhan/Developer/HearthLight`:
 
-Test coverage note: the runner exercises the six rule modules directly. It does
-not exercise `HLRules`, `SaveService`, the HUD or the save file path, so the
-facade fallbacks and atomicity gaps are not covered.
+| Check | Command | Result | Captured output |
+|---|---|---|---|
+| Engine version | `godot --version` | `4.7.2.stable.official.ed1daf0bf` | `production/qa/evidence/build-artifact-2026-12-05.txt` |
+| Project import | `godot --headless --path godot --import` | Exit 0 | `production/qa/evidence/build-artifact-2026-12-05.txt` |
+| Headless suite | `godot --headless --path godot --script res://tests/test_runner.gd` | Exit 0; `RESULTS passed=823 failed=0 skipped=0`; `TESTS executed=32` | `production/qa/evidence/test-run-2026-12-05.txt` |
+| Boot smoke | `godot --headless --path godot --quit` | Exit 0 | `production/qa/evidence/build-artifact-2026-12-05.txt` |
+| Export preset | `test -f godot/export_presets.cfg` | Present; `macOS`, universal, `codesign/codesign=0` | `production/qa/evidence/build-artifact-2026-12-05.txt` |
+| Export command (current source) | `godot --headless --path godot --export-release "macOS" /tmp/hl-export-current.zip` | Exit 0; 60,040,137-byte zip; SHA-256 `b61a8b74fc3acc1e301bc09e7fdcd67494f4f53cca521407229f07a185e0a104` | `production/qa/evidence/build-artifact-2026-12-05.txt` |
+| Owner-played artifact | `ls -l godot/build/hearthlight-v0.1.0.zip` | 60,032,191 bytes; SHA-256 `a0840274772b8a13334d1819adb2dd521311cab12af2d0e60fc3edabee60600e` | `production/qa/evidence/build-artifact-2026-12-05.txt` |
+
+The expected `ERROR: Parse JSON failed` lines in the suite output come from the
+malformed-save tests and do not fail the run.
+
+The checked-in artifact is the build the owner played. The current source also
+exports successfully after the fixed-step change; that re-check output is in
+`production/qa/evidence/build-artifact-2026-12-05.txt` and was not substituted
+for the checked-in artifact.
+
+Test coverage note: the runner exercises the six pure rule modules, the
+`HLRules` facade, `SaveService` atomic and `.bak` behaviour, scene boot, HUD
+structural/focus/layout smoke, keyboard handlers, the fixed-step `SimClock` and
+play determinism, and the full-loop victory/defeat simulations. It does not
+replace the owner playtest or retained visual evidence.
+
+### 5.2 Gate evidence references (2026-12-05)
+
+These are the evidence links for the gates that now have them. The TR status
+rows above were not changed by this evidence update.
+
+| Gate item | Evidence |
+|---|---|
+| Production gate verdict | `production/gate-checks/gate-check-production-2026-12-05.md` — CONCERNS, no blockers; the report predates this evidence update |
+| Concern 5 — formal playtest and core fantasy | `production/playtests/playtest-v0.1.0.md` — one owner pass; supports AC-01, AC-06, AC-10, AC-11, AC-15 and AC-17 for the outcomes recorded |
+| Build and export identity | `godot/build/hearthlight-v0.1.0.zip`; hash, size, export exit 0 and signing state in `production/qa/evidence/build-artifact-2026-12-05.txt` |
+| Headless suite counts | `production/qa/evidence/test-run-2026-12-05.txt` — 32 tests, 823 assertions, 0 failed |
+| Evidence index | `production/qa/evidence/README.md` — current/historical split and AC coverage map |
+| Sprint state | `production/sprint-status.yaml` — 60 Done-with-evidence, 1 Blocked, 2 Cut |
+| Technical Setup gate | `production/gate-checks/gate-check-pre-production-2026-12-03-r2.md` — PASS; earlier report superseded |
 
 ---
 

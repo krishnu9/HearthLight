@@ -120,8 +120,9 @@ borders, icons, spawn arrows and danger accents only; it is never body text. Dan
 text uses `#ffb3bd`.
 
 **Focus-ring caveat**: the global focus ring is lantern gold. On the dark panel this is
-10.95:1 and clearly visible. On the amber primary `New Run` button, gold-on-amber is low
-contrast; the primary CTA needs an ink or snow outer ring. This is recorded as a gap.
+10.95:1 and clearly visible. The amber primary `New Run` button overrides it with a
+3 px ink ring (`godot/scenes/menu.gd:97-98`) and ink focus text (`:93`); the base gold
+ring remains the default on dark surfaces. Resolved.
 
 ### Colour-as-Only-Indicator Audit
 
@@ -265,10 +266,10 @@ UI accessibility tree is a real limitation for VoiceOver users and is recorded b
 | Build bar | Family accents; shortfall colour | 44×54 cards; hotkeys | Four families and costs | Build tone | Partial | Keyboard path works; compact grid absent |
 | Tower panel | 12 px stats; disabled upgrade | 230×44 buttons | Stats + upgrade + refund + target | Upgrade/sell tones | Partial | Disabled affordability has no reason; text size gap |
 | Wave controls / preview | 12 px preview; fly/boss glyphs | 44 px buttons; Space/F | Preview mix + clock + early-call trade-off | Wave tones | Partial | Keyboard path works; no countdown announcement |
-| Pause / settings | 13 px help; slider has no value | 44 px controls | Four controls, immediate save | None critical | Partial | Focus return works; missing SFX/Music; slider feedback gap |
+| Pause / settings | 13 px help; slider has no value | 44 px controls | Four controls, save with 0.25 s volume debounce | None critical | Partial | Focus return works; missing SFX/Music; slider feedback gap |
 | Endings | 16 px result; colour title | 190×52 buttons | Low | Victory/defeat tones | Partial | Exact copy and focus pass; compact and screen reader fail |
 | Combat / board | Enemy/projectile motion; colour cues | Keyboard placement; no pointer required | Lane coverage + targeting | Shot/impact/leak tones | Partial | Reduced motion works; no screen reader description of board state |
-| Save / persistence | — | — | Settings recall | — | Implemented | Versioned local record; silent write failure |
+| Save / persistence | — | — | Settings recall | — | Implemented | Versioned local record; `Save failed (error N).` label on write failure (`settings_panel.gd:142-147`) |
 
 ---
 
@@ -310,7 +311,7 @@ UI accessibility tree is a real limitation for VoiceOver users and is recorded b
 
 | Feature | Tier required | Why not included | Risk / impact | Mitigation |
 |---|---|---|---|---|
-| Compact / narrow-window reflow | Standard (our scope) | v0.1.0 builds one 1280×720 layout with `aspect="keep"`; no responsive branch | At ≤700 px the UI scales to 29–55% and becomes unreadable; 44 px targets shrink | Documented as a release gap; implement the bottom-sheet contract before claiming compact support |
+| Compact / narrow-window reflow | Comprehensive | v0.1.0 builds one 1280×720 layout with `aspect="keep"`; no responsive branch | At ≤700 px the UI scales to 29–55% and becomes unreadable; 44 px targets shrink | Documented as a release gap; implement the bottom-sheet contract before claiming compact support |
 | Adjustable text size / 200% resize | Comprehensive | No text-size system; labels are fixed | Low-vision players cannot enlarge 12–16 px HUD text at 720p | Use 1080p window for 1.5× scale; record for post-v0.1.0 |
 | Full input remapping | Comprehensive | No rebind screen; fixed `InputMap` | Players who cannot reach default keys cannot remap | Keyboard path uses no chords; record as a limitation |
 | Screen reader / AccessKit | Comprehensive | No accessibility tree wired; custom `_draw()` card text has no semantic node | VoiceOver users get no HUD/menu output | Ensure all critical information is also visible text; record as a limitation |
@@ -320,7 +321,7 @@ UI accessibility tree is a real limitation for VoiceOver users and is recorded b
 | Mono audio | Comprehensive | No spatial audio; tones are already mono | No impact for v0.1.0 | N/A |
 | Tutorial/help recall | Standard | Menu hint only; no help screen | Players who forget shortcuts must return to menu | Keyboard hint is on the menu; add an in-game help screen post-v0.1.0 |
 | Actionable toast duration | Standard | Toasts are 2.8 s | Slow readers may miss a refusal/leak message | Window marks and board state persist; consider 5 s for actionables |
-| Primary CTA focus ring | Standard | Gold ring on amber button is low contrast | Keyboard focus on `New Run` is harder to see | Add ink/snow outer ring on primary buttons |
+| Primary CTA focus ring | Standard | Resolved: `New Run` uses a 3 px ink ring (`menu.gd:97-98`) with ink focus text (`:93`); the base gold ring remains for dark surfaces | No remaining low-contrast focus gap | Keep the ink override on amber primary buttons |
 | Gamepad / touch | N/A | Not target inputs | Players who need a gamepad cannot play | Scope decision; record as a limitation |
 | External accessibility audit | Exemplary | No budget/consultant | Unknown unknowns remain | Internal checklist only; schedule an audit post-v0.1.0 |
 

@@ -1,6 +1,6 @@
 # HUD Design
 
-> **Status**: In Design
+> **Status**: APPROVED (2026-12-05; see `ux-review-2026-12-05.md`)
 > **Author**: user + designer
 > **Last Updated**: 2026-12-03
 > **Game**: HearthLight (Godot v0.1.0)
@@ -214,8 +214,9 @@ wave it reads `Wave {n} in progress`. On waves 1, 10 and 20 a second line adds `
 shorten wall-clock time, not the game-time budget.
 
 **Speed.** Three toggle buttons (`1×`, `2×`, `3×`) show the current speed as pressed.
-Each has tooltip `Set game speed to {n}×`. Pressing a speed never changes damage, fire
-rate, spawn spacing or the prep clock's game-time length.
+Each has tooltip `Set game speed to {n}× ({key})` where `{key}` is `Q`, `W`, or `E`
+(`godot/scenes/hud.gd:99-100`). Pressing a speed never changes damage, fire rate,
+spawn spacing or the prep clock's game-time length.
 
 **Pause.** The top-bar button reads `Pause` while running and `Resume` while paused; its
 tooltip is `Pause or resume the night (P)`. Activating it hides the main HUD and opens
@@ -228,8 +229,12 @@ upgrade, sell, leak, wave-start, wave-clear, early-call, refusal and selection-p
 messages (exact strings in `build.md`, `tower-panel.md`, `waves.md`).
 
 **Story banner.** A single top-centre panel, shown once at the start of waves 1, 10 and
-20 for 5.0 s. It does not block input and does not change focus. The three lines are
-normative and appear in `waves.md`.
+20 for 5.0 s. It auto-dismisses after 5.0 s (`godot/scenes/hud.gd:249-254`); a left
+click anywhere dismisses it early (`godot/scenes/play.gd:199-201`), as does
+`Space` during a wave when no Button, CheckButton or HSlider owns focus
+(`:244-252`). `Enter` places an armed tower or activates the focused control and does
+not dismiss the banner (`:319-325`). It does not block input and does not change focus.
+The three lines are normative and appear in `waves.md`.
 
 **Pause dialog.** The main HUD is hidden, not merely dimmed. The dialog contains
 `Paused` (36 px gold), `The night holds its breath.` (15 px muted), and three 360×48
@@ -276,7 +281,7 @@ overlay owns the screen. The HUD must not remain focusable behind it. See `endin
 | Menu | Cold launch / Menu | HUD absent; menu owns the screen |
 | Preparation | Wave start / wave clear | Clock counts down; `Start wave` and `Call early +{bonus}g` enabled; preview shows the upcoming wave |
 | Wave | Clock reaches 0 / player starts | Clock reads `Wave {n} in progress`; start/call disabled; preview shows the following wave |
-| Story wave | Wave 1, 10, 20 start | Banner appears for 5 s; phase word appears under the clock |
+| Story wave | Wave 1, 10, 20 start | Banner appears for 5 s; a board click or `Space` during the wave dismisses it early; phase word appears under the clock |
 | Paused | Pause button / Esc / P | Main HUD hidden; pause dialog shown; Resume focused |
 | Settings | Settings from pause or menu | Pause/menu content hidden; settings panel shown; volume focused |
 | Ending | Wave 20 cleared with ≥1 window, or 0 windows | HUD hidden; Victory/Defeat overlay shown; Restart focused |
@@ -326,7 +331,7 @@ surface.
 | Build / upgrade / sell | Successful economy action | Bottom-left toast | 2.8 s | 1 | Medium | Latest wins among medium messages |
 | Wave start / clear / early call | Phase transition | Bottom-left toast | 2.8 s | 1 | Medium | Latest wins |
 | Selection prompts | U/S/T with no selected tower | Bottom-left toast | 2.8 s | 1 | Low | Latest wins |
-| Story beat | Wave 1/10/20 start | Top-centre banner | 5.0 s | 1 | High (authored) | Separate surface from toast; a new banner replaces the old |
+| Story beat | Wave 1/10/20 start | Top-centre banner | 5.0 s (early dismissal available) | 1 | High (authored) | Separate surface from toast; a new banner replaces the old; board click or `Space` during a wave dismisses it |
 | Window loss | Leak | Window marks + village pane | Immediate, persistent | — | Critical | Never queued; state is permanent for the run |
 
 **Implementation note**: `hud.gd show_toast()` is single-slot and overwrites the current
@@ -376,8 +381,9 @@ text. Danger text uses `#ffb3bd`.
 
 The theme draws a 2 px lantern-gold focus border with an 8 px radius on Buttons and
 CheckButtons; focused button text turns gold. At 1280×720 the focus ring is visible on
-the dark panel. **Risk**: on the amber primary `New Run` button, a gold ring on amber is
-low contrast; the primary CTA needs a non-gold focus treatment (ink or snow outer ring).
+the dark panel. The amber primary `New Run` button overrides this with a 3 px ink ring
+(`godot/scenes/menu.gd:97-98`) and ink focus text (`:93`); the base gold ring remains
+the default on dark surfaces.
 
 ### 10.3 Keyboard Path
 
@@ -385,13 +391,13 @@ low contrast; the primary CTA needs a non-gold focus treatment (ink or snow oute
 |---|---|
 | `1`–`4` | Arm/disarm Lantern Post, Cider Barrel, Frost Bell, Silver Spear |
 | Arrow keys | Move the placement cursor while a tower is armed |
-| `Enter` | Place the armed tower on a valid cursor cell (when no button owns focus) |
+| `Enter` | Place the armed tower on a valid cursor cell (when no button owns focus); does not dismiss the story banner |
 | `[` / `]` | Select previous/next placed tower in reading order, wrapping |
 | `U` | Upgrade the selected tower |
 | `S` | Sell the selected tower |
 | `T` | Cycle target mode: First → Last → Closest → Strongest → Weakest |
 | `F` | Cycle speed: 1× → 2× → 3× → 1× |
-| `Space` | Call early during preparation when no button/check/slider owns focus; otherwise activate the focused control |
+| `Space` | Call early during preparation when no button/check/slider owns focus; during a wave, dismiss a visible story banner; otherwise activate the focused control |
 | `Esc` | Cancel placement; otherwise close the top dialog; otherwise toggle pause |
 | `P` | Toggle pause when no dialog is open |
 | `Tab` / `Shift+Tab` | Move focus through the HUD and dialogs |
@@ -480,8 +486,9 @@ v0.1.0.
       `Windows lit {lit} / 20` label at 1280×720.
 - [ ] `Start wave` and `Call early +{bonus}g` are enabled only during preparation; the
       bonus label updates from the remaining prep clock and is clamped to 60.
-- [ ] The story banner appears only at waves 1, 10 and 20, lasts 5 s, and never takes
-      focus or blocks the board.
+- [ ] The story banner appears only at waves 1, 10 and 20, lasts at most 5 s, and never
+      takes focus or blocks the board; a left click or `Space` during a wave dismisses
+      it early.
 - [ ] A toast appears bottom-left for 2.8 s, does not move focus, and shows a refusal
       or leak message without being clipped at 1280×720.
 - [ ] Pause hides the main HUD, focuses `Resume`, and closing pause restores focus to the
@@ -510,11 +517,11 @@ v0.1.0.
 | 4 | No screen-reader/AccessKit path for the HUD | Blind/low-vision players cannot read status non-visually | Producer / UI programmer |
 | 5 | HUD does not grab focus on open; Tab is required | A gamepad-style user would start with no selection; acceptable for keyboard-first v0.1.0 but should be explicit | UX |
 | 6 | Toast has no priority queue; latest message overwrites a leak/refusal | Critical feedback can be missed within 2.8 s | UI programmer |
-| 7 | Primary `New Run` focus ring is gold on amber | Low-contrast focus indicator on the main CTA | UI programmer |
-| 8 | `Space` during a wave toggles pause in `play.gd`, while DESIGN-CONCEPT §12 describes Space as early-call/focused-control only | Keyboard contract is ambiguous mid-wave | UX / gameplay |
+| 7 | Resolved: `New Run` uses a 3 px ink focus ring (`menu.gd:97-98`) and ink focus text (`:93`); the base gold ring remains on dark surfaces | No remaining low-contrast focus indicator on the main CTA | UI programmer |
+| 8 | Resolved: `Space` during a wave dismisses a visible story banner when no control owns focus (`play.gd:244-252`); `Enter` places/activates (`:319-325`); pause is `P` / `Esc` (`:223-238`) | Keyboard contract matches code; no mid-wave pause ambiguity | UX / gameplay |
 | 9 | Browser build used `aria-disabled` on unaffordable cards; Godot cards stay focusable and explain the shortfall | Intentional difference; screen-reader semantics absent | UX |
 | 10 | All copy is hard-coded English; no `tr()` tables | Localization expansion will break fixed widths | UI programmer |
 | 11 | HUD state is polled every 0.08 s rather than event-driven | Minor; may cause stale one-frame displays under pause transitions | UI programmer |
 | 12 | No HUD scale, opacity, text-size or remapping controls | Excluded from v0.1.0 scope; recorded as limitations | Producer |
-| 13 | `WindowMarks._ready()` resets `custom_minimum_size` to 112×44 after `hud.gd` requests 164×44; the drawn 10×2 mark grid is ~160 px wide | Marks can overlap the windows label in the top bar | UI programmer |
-| 14 | `docs/UI.md` gave the story banner a Dismiss button; the Godot banner is `MOUSE_FILTER_IGNORE` and auto-dismisses after 5 s | A player cannot re-read a story line on demand; intentionally non-blocking | UX / UI programmer |
+| 13 | `WindowMarks._ready()` sets `custom_minimum_size` to 163×44 (`window_marks.gd:16-18`); the drawn 10×2 grid is 163 px wide in the 944 px top bar | No overlap with the windows label is supported by the code; visual confirmation still pending | UI programmer |
+| 14 | `docs/UI.md` gave the story banner a Dismiss button; the Godot banner is `MOUSE_FILTER_IGNORE`, auto-dismisses after 5 s, and can be dismissed early by a board click or `Space` during a wave | A player cannot re-read a story line on demand; intentionally non-blocking | UX / UI programmer |

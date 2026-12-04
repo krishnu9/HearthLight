@@ -8,7 +8,7 @@ framework:
   last_upgraded: 2026-12-03
 
 project:
-  stage: Pre-Production
+  stage: Production
   goal: sell
 
 engine:

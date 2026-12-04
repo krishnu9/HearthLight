@@ -1,0 +1,91 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS test_path_cell_to_world
+PASS test_path_lane_lengths
+PASS test_path_progress
+PASS test_targeting_all_modes
+PASS test_targeting_tie_breaks
+PASS test_targeting_air_filter
+PASS test_waves_metadata
+PASS test_economy
+PASS test_combat_armor_and_pierce
+PASS test_combat_slow
+PASS test_combat_chain
+PASS test_combat_splash
+PASS test_save_new_record
+PASS test_save_roundtrip
+PASS test_save_sanitize
+ERROR: Parse JSON failed. Error at line 0: Unknown error getting token
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] deserialize (res://src/rules/save.gd:31)
+       [1] test_save_malformed (res://tests/test_runner.gd:593)
+       [2] _initialize (res://tests/test_runner.gd:61)
+ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', got 'not'
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] deserialize (res://src/rules/save.gd:31)
+       [1] test_save_malformed (res://tests/test_runner.gd:593)
+       [2] _initialize (res://tests/test_runner.gd:61)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] deserialize (res://src/rules/save.gd:31)
+       [1] test_save_malformed (res://tests/test_runner.gd:593)
+       [2] _initialize (res://tests/test_runner.gd:61)
+PASS test_save_malformed
+PASS test_facade_resolution
+PASS test_facade_parity
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] save_deserialize (res://scenes/rules_bridge.gd:107)
+       [1] test_facade_save_version_guard (res://tests/test_runner.gd:800)
+       [2] _initialize (res://tests/test_runner.gd:61)
+PASS test_facade_save_version_guard
+ERROR: Parse JSON failed. Error at line 0: Unterminated string
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] _read_record (res://scenes/save_service.gd:32)
+       [1] test_save_service_atomic_and_bak (res://tests/test_runner.gd:849)
+       [2] _initialize (res://tests/test_runner.gd:61)
+ERROR: Parse JSON failed. Error at line 0: Unterminated string
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] _read_record (res://scenes/save_service.gd:32)
+       [1] test_save_service_atomic_and_bak (res://tests/test_runner.gd:850)
+       [2] _initialize (res://tests/test_runner.gd:61)
+PASS test_save_service_atomic_and_bak
+PASS test_autoload_boot
+PASS test_ui_structural_smoke
+PASS test_ui_layout_focus_and_settings
+VICTORY SIM steps=6392 wave=20 windows=20
+PASS test_full_loop_victory
+DEFEAT SIM steps=1762 wave=4
+PASS test_defeat_run
+ERROR: Parse JSON failed. Error at line 0: Unterminated string
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] _read_record (res://scenes/save_service.gd:32)
+       [1] test_save_relaunch_and_bak (res://tests/test_runner.gd:1448)
+       [2] _initialize (res://tests/test_runner.gd:61)
+       [3] test_defeat_run (res://tests/test_runner.gd:1396)
+       [4] _dispose_nodes (res://tests/test_runner.gd:922)
+ERROR: Parse JSON failed. Error at line 0: Unterminated string
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] _read_record (res://scenes/save_service.gd:32)
+       [1] load_record (res://scenes/save_service.gd:15)
+       [2] test_save_relaunch_and_bak (res://tests/test_runner.gd:1451)
+       [3] _initialize (res://tests/test_runner.gd:61)
+       [4] test_defeat_run (res://tests/test_runner.gd:1396)
+       [5] _dispose_nodes (res://tests/test_runner.gd:922)
+PASS test_save_relaunch_and_bak
+PASS test_sim_clock_frame_rate_invariance
+PASS test_sim_clock_speed_scaling
+PASS test_sim_clock_pause_and_clamp
+PASS test_sim_clock_sequence_determinism
+PASS test_play_fixed_step_determinism
+PASS test_keyboard_only_path
+RESULTS passed=823 failed=0 skipped=0
+TESTS executed=32
