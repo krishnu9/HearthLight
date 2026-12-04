@@ -1,0 +1,48 @@
+# HearthLight — Godot rebuild project configuration (worktree-local).
+# This file is the single source of truth for the CCGS pipeline in this worktree.
+
+schema_version: 1
+
+framework:
+  version: 1.3.0
+  last_upgraded: 2026-12-03
+
+project:
+  stage: Pre-Production
+  goal: sell
+
+engine:
+  name: Godot
+  version: "4.7.2"
+  language: GDScript
+  code_root: godot
+  test_root: godot/tests
+
+naming:
+  classes: PascalCase
+  variables: snake_case
+  signals: snake_case
+  files: snake_case
+  scenes: PascalCase
+  constants: SCREAMING_SNAKE_CASE
+
+performance:
+  target_framerate: 60
+  frame_budget_ms: 16.67
+  draw_call_limit: 200
+  memory_ceiling_mb: 512
+  enforce: warn
+
+commands:
+  run: godot --path godot
+  build: godot --headless --path godot --export-release "macOS" build/hearthlight-v0.1.0.zip
+  test: godot --headless --path godot --script res://tests/test_runner.gd
+  smoke: godot --headless --path godot --quit
+
+platform:
+  targets: [macOS]
+  primary_input: Keyboard
+
+modes:
+  rigor: standard
+  automation: autonomous

@@ -1,0 +1,36 @@
+name: Automated Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  gdscript-tests:
+    name: Headless GDScript Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+          use-dotnet: false
+          include-templates: false
+
+      # A fresh checkout has no .godot/ class cache, so class_name types do not
+      # resolve until the project is imported once.
+      - name: Import project
+        timeout-minutes: 10
+        run: godot --headless --path godot --import
+
+      # The runner counts pass/fail itself and calls quit(1) when any assertion
+      # fails, so a non-zero process exit fails this step.
+      - name: Run headless GDScript tests
+        timeout-minutes: 10
+        run: godot --headless --path godot --script res://tests/test_runner.gd
